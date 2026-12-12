@@ -6,6 +6,8 @@ import { PassportModule } from '@nestjs/passport'
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
+import { UsersModule } from '../users/users.module.js';
+import { UsersService } from '../users/users.service.js';
 
 @Module({
     imports: [
@@ -21,9 +23,10 @@ import { AuthController } from './auth.controller.js';
                         '15m') as JwtSignOptions['expiresIn']
                 }
             })
-        })
+        }),
+        UsersModule,
     ],
-    providers: [JwtStrategy, AuthService],
+    providers: [JwtStrategy, AuthService, UsersService],
     exports: [JwtModule, PassportModule],
     controllers: [AuthController],
 })
