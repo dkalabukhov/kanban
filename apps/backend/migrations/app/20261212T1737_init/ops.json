@@ -1,0 +1,1944 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.board_members",
+    "label": "Create table \"board_members\"",
+    "summary": "Creates table \"board_members\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "board_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"board_members\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"board_members\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"board_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"board_members\"",
+        "sql": "CREATE TABLE \"public\".\"board_members\" (\n  \"board_id\" int4 NOT NULL,\n  \"board_member_id\" SERIAL NOT NULL,\n  \"board_role_id\" int4 NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"member_id\" int4 NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"board_member_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"board_members\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"board_members\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"board_members\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.board_roles",
+    "label": "Create table \"board_roles\"",
+    "summary": "Creates table \"board_roles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "board_roles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"board_roles\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"board_roles\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"board_roles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"board_roles\"",
+        "sql": "CREATE TABLE \"public\".\"board_roles\" (\n  \"role_id\" SERIAL NOT NULL,\n  \"role_name\" text NOT NULL,\n  PRIMARY KEY (\"role_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"board_roles\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"board_roles\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"board_roles\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.boards",
+    "label": "Create table \"boards\"",
+    "summary": "Creates table \"boards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "boards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"boards\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"boards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"boards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"boards\"",
+        "sql": "CREATE TABLE \"public\".\"boards\" (\n  \"board_id\" SERIAL NOT NULL,\n  \"board_name\" text NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"owner_id\" int4 NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"board_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"boards\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"boards\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"boards\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.card_executors",
+    "label": "Create table \"card_executors\"",
+    "summary": "Creates table \"card_executors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "card_executors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"card_executors\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"card_executors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"card_executors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"card_executors\"",
+        "sql": "CREATE TABLE \"public\".\"card_executors\" (\n  \"card_executor_id\" SERIAL NOT NULL,\n  \"card_id\" int4 NOT NULL,\n  \"executor_id\" int4 NOT NULL,\n  PRIMARY KEY (\"card_executor_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"card_executors\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"card_executors\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"card_executors\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.cards",
+    "label": "Create table \"cards\"",
+    "summary": "Creates table \"cards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "cards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"cards\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"cards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"cards\"",
+        "sql": "CREATE TABLE \"public\".\"cards\" (\n  \"card_id\" SERIAL NOT NULL,\n  \"column_id\" int4 NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"deadline\" timestamptz(3),\n  \"description\" text,\n  \"position\" int4 NOT NULL,\n  \"title\" text NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"card_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"cards\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"cards\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"cards\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.columns",
+    "label": "Create table \"columns\"",
+    "summary": "Creates table \"columns\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "columns"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"columns\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"columns\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"columns\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"columns\"",
+        "sql": "CREATE TABLE \"public\".\"columns\" (\n  \"board_id\" int4 NOT NULL,\n  \"column_id\" SERIAL NOT NULL,\n  \"column_name\" text NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"position\" int4 NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"column_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"columns\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"columns\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"columns\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.comments",
+    "label": "Create table \"comments\"",
+    "summary": "Creates table \"comments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"comments\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"comments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"comments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"comments\"",
+        "sql": "CREATE TABLE \"public\".\"comments\" (\n  \"card_id\" int4 NOT NULL,\n  \"comment_id\" SERIAL NOT NULL,\n  \"content\" text NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  PRIMARY KEY (\"comment_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"comments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"comments\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"comments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.system_roles",
+    "label": "Create table \"system_roles\"",
+    "summary": "Creates table \"system_roles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "system_roles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"system_roles\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"system_roles\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"system_roles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"system_roles\"",
+        "sql": "CREATE TABLE \"public\".\"system_roles\" (\n  \"role_id\" SERIAL NOT NULL,\n  \"role_name\" text NOT NULL,\n  PRIMARY KEY (\"role_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"system_roles\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"system_roles\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"system_roles\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.users",
+    "label": "Create table \"users\"",
+    "summary": "Creates table \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"users\"",
+        "sql": "CREATE TABLE \"public\".\"users\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"password_hash\" text NOT NULL,\n  \"photo\" text,\n  \"role_id\" int4 NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  \"user_id\" SERIAL NOT NULL,\n  PRIMARY KEY (\"user_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"users\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"users\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.board_members.board_members_board_id_member_id_key",
+    "label": "Add unique constraint on \"board_members\" (board_id, member_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "board_members_board_id_member_id_key",
+        "table": "board_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"board_members_board_id_member_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "board_members_board_id_member_id_key",
+          "public",
+          "\"public\".\"board_members\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"board_members_board_id_member_id_key\" on \"board_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"board_members_board_id_member_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"board_members\" ADD CONSTRAINT \"board_members_board_id_member_id_key\" UNIQUE (\"board_id\", \"member_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"board_members_board_id_member_id_key\" exists on (board_id, member_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "board_members_board_id_member_id_key",
+          "public",
+          "\"public\".\"board_members\"",
+          "u",
+          "[\"board_id\",\"member_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.board_roles.board_roles_role_name_key",
+    "label": "Add unique constraint on \"board_roles\" (role_name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "board_roles_role_name_key",
+        "table": "board_roles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"board_roles_role_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "board_roles_role_name_key",
+          "public",
+          "\"public\".\"board_roles\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"board_roles_role_name_key\" on \"board_roles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"board_roles_role_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"board_roles\" ADD CONSTRAINT \"board_roles_role_name_key\" UNIQUE (\"role_name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"board_roles_role_name_key\" exists on (role_name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "board_roles_role_name_key",
+          "public",
+          "\"public\".\"board_roles\"",
+          "u",
+          "[\"role_name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.card_executors.card_executors_executor_id_card_id_key",
+    "label": "Add unique constraint on \"card_executors\" (executor_id, card_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "card_executors_executor_id_card_id_key",
+        "table": "card_executors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"card_executors_executor_id_card_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "card_executors_executor_id_card_id_key",
+          "public",
+          "\"public\".\"card_executors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"card_executors_executor_id_card_id_key\" on \"card_executors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"card_executors_executor_id_card_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"card_executors\" ADD CONSTRAINT \"card_executors_executor_id_card_id_key\" UNIQUE (\"executor_id\", \"card_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"card_executors_executor_id_card_id_key\" exists on (executor_id, card_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "card_executors_executor_id_card_id_key",
+          "public",
+          "\"public\".\"card_executors\"",
+          "u",
+          "[\"executor_id\",\"card_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.cards.cards_column_id_position_key",
+    "label": "Add unique constraint on \"cards\" (column_id, position)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "cards_column_id_position_key",
+        "table": "cards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cards_column_id_position_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cards_column_id_position_key",
+          "public",
+          "\"public\".\"cards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cards_column_id_position_key\" on \"cards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"cards_column_id_position_key\"",
+        "sql": "ALTER TABLE \"public\".\"cards\" ADD CONSTRAINT \"cards_column_id_position_key\" UNIQUE (\"column_id\", \"position\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"cards_column_id_position_key\" exists on (column_id, position)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "cards_column_id_position_key",
+          "public",
+          "\"public\".\"cards\"",
+          "u",
+          "[\"column_id\",\"position\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.columns.columns_board_id_column_name_key",
+    "label": "Add unique constraint on \"columns\" (board_id, column_name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "columns_board_id_column_name_key",
+        "table": "columns"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"columns_board_id_column_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "columns_board_id_column_name_key",
+          "public",
+          "\"public\".\"columns\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"columns_board_id_column_name_key\" on \"columns\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"columns_board_id_column_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"columns\" ADD CONSTRAINT \"columns_board_id_column_name_key\" UNIQUE (\"board_id\", \"column_name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"columns_board_id_column_name_key\" exists on (board_id, column_name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "columns_board_id_column_name_key",
+          "public",
+          "\"public\".\"columns\"",
+          "u",
+          "[\"board_id\",\"column_name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.columns.columns_board_id_position_key",
+    "label": "Add unique constraint on \"columns\" (board_id, position)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "columns_board_id_position_key",
+        "table": "columns"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"columns_board_id_position_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "columns_board_id_position_key",
+          "public",
+          "\"public\".\"columns\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"columns_board_id_position_key\" on \"columns\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"columns_board_id_position_key\"",
+        "sql": "ALTER TABLE \"public\".\"columns\" ADD CONSTRAINT \"columns_board_id_position_key\" UNIQUE (\"board_id\", \"position\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"columns_board_id_position_key\" exists on (board_id, position)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "columns_board_id_position_key",
+          "public",
+          "\"public\".\"columns\"",
+          "u",
+          "[\"board_id\",\"position\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.system_roles.system_roles_role_name_key",
+    "label": "Add unique constraint on \"system_roles\" (role_name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "system_roles_role_name_key",
+        "table": "system_roles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"system_roles_role_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "system_roles_role_name_key",
+          "public",
+          "\"public\".\"system_roles\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"system_roles_role_name_key\" on \"system_roles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"system_roles_role_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"system_roles\" ADD CONSTRAINT \"system_roles_role_name_key\" UNIQUE (\"role_name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"system_roles_role_name_key\" exists on (role_name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "system_roles_role_name_key",
+          "public",
+          "\"public\".\"system_roles\"",
+          "u",
+          "[\"role_name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.users.users_email_key",
+    "label": "Add unique constraint on \"users\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "users_email_key",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"users_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "users_email_key",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"users_email_key\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"users_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD CONSTRAINT \"users_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"users_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "users_email_key",
+          "public",
+          "\"public\".\"users\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.board_members.board_members_board_id_idx_22d32546",
+    "label": "Create index \"board_members_board_id_idx_22d32546\" on \"board_members\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "board_members_board_id_idx_22d32546",
+        "table": "board_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"board_members_board_id_idx_22d32546\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"board_members_board_id_idx_22d32546\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"board_members_board_id_idx_22d32546\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"board_members_board_id_idx_22d32546\"",
+        "sql": "CREATE INDEX \"board_members_board_id_idx_22d32546\" ON \"public\".\"board_members\" (\"board_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"board_members_board_id_idx_22d32546\" exists on \"board_members\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"board_members_board_id_idx_22d32546\"",
+          "i",
+          "I",
+          "\"public\".\"board_members\"",
+          "btree",
+          "[\"board_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.board_members.board_members_board_role_id_idx_62edf473",
+    "label": "Create index \"board_members_board_role_id_idx_62edf473\" on \"board_members\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "board_members_board_role_id_idx_62edf473",
+        "table": "board_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"board_members_board_role_id_idx_62edf473\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"board_members_board_role_id_idx_62edf473\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"board_members_board_role_id_idx_62edf473\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"board_members_board_role_id_idx_62edf473\"",
+        "sql": "CREATE INDEX \"board_members_board_role_id_idx_62edf473\" ON \"public\".\"board_members\" (\"board_role_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"board_members_board_role_id_idx_62edf473\" exists on \"board_members\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"board_members_board_role_id_idx_62edf473\"",
+          "i",
+          "I",
+          "\"public\".\"board_members\"",
+          "btree",
+          "[\"board_role_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.board_members.board_members_member_id_idx_10d5a0e2",
+    "label": "Create index \"board_members_member_id_idx_10d5a0e2\" on \"board_members\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "board_members_member_id_idx_10d5a0e2",
+        "table": "board_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"board_members_member_id_idx_10d5a0e2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"board_members_member_id_idx_10d5a0e2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"board_members_member_id_idx_10d5a0e2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"board_members_member_id_idx_10d5a0e2\"",
+        "sql": "CREATE INDEX \"board_members_member_id_idx_10d5a0e2\" ON \"public\".\"board_members\" (\"member_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"board_members_member_id_idx_10d5a0e2\" exists on \"board_members\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"board_members_member_id_idx_10d5a0e2\"",
+          "i",
+          "I",
+          "\"public\".\"board_members\"",
+          "btree",
+          "[\"member_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.boards.boards_owner_id_idx_ade9f347",
+    "label": "Create index \"boards_owner_id_idx_ade9f347\" on \"boards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "boards_owner_id_idx_ade9f347",
+        "table": "boards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"boards_owner_id_idx_ade9f347\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"boards_owner_id_idx_ade9f347\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"boards_owner_id_idx_ade9f347\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"boards_owner_id_idx_ade9f347\"",
+        "sql": "CREATE INDEX \"boards_owner_id_idx_ade9f347\" ON \"public\".\"boards\" (\"owner_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"boards_owner_id_idx_ade9f347\" exists on \"boards\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"boards_owner_id_idx_ade9f347\"",
+          "i",
+          "I",
+          "\"public\".\"boards\"",
+          "btree",
+          "[\"owner_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.card_executors.card_executors_card_id_idx_f8ee65d6",
+    "label": "Create index \"card_executors_card_id_idx_f8ee65d6\" on \"card_executors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "card_executors_card_id_idx_f8ee65d6",
+        "table": "card_executors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"card_executors_card_id_idx_f8ee65d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"card_executors_card_id_idx_f8ee65d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"card_executors_card_id_idx_f8ee65d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"card_executors_card_id_idx_f8ee65d6\"",
+        "sql": "CREATE INDEX \"card_executors_card_id_idx_f8ee65d6\" ON \"public\".\"card_executors\" (\"card_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"card_executors_card_id_idx_f8ee65d6\" exists on \"card_executors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"card_executors_card_id_idx_f8ee65d6\"",
+          "i",
+          "I",
+          "\"public\".\"card_executors\"",
+          "btree",
+          "[\"card_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.card_executors.card_executors_executor_id_idx_3cfeafb4",
+    "label": "Create index \"card_executors_executor_id_idx_3cfeafb4\" on \"card_executors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "card_executors_executor_id_idx_3cfeafb4",
+        "table": "card_executors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"card_executors_executor_id_idx_3cfeafb4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"card_executors_executor_id_idx_3cfeafb4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"card_executors_executor_id_idx_3cfeafb4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"card_executors_executor_id_idx_3cfeafb4\"",
+        "sql": "CREATE INDEX \"card_executors_executor_id_idx_3cfeafb4\" ON \"public\".\"card_executors\" (\"executor_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"card_executors_executor_id_idx_3cfeafb4\" exists on \"card_executors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"card_executors_executor_id_idx_3cfeafb4\"",
+          "i",
+          "I",
+          "\"public\".\"card_executors\"",
+          "btree",
+          "[\"executor_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.cards.cards_column_id_idx_81374a1c",
+    "label": "Create index \"cards_column_id_idx_81374a1c\" on \"cards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "cards_column_id_idx_81374a1c",
+        "table": "cards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"cards_column_id_idx_81374a1c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cards_column_id_idx_81374a1c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"cards_column_id_idx_81374a1c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"cards_column_id_idx_81374a1c\"",
+        "sql": "CREATE INDEX \"cards_column_id_idx_81374a1c\" ON \"public\".\"cards\" (\"column_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"cards_column_id_idx_81374a1c\" exists on \"cards\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"cards_column_id_idx_81374a1c\"",
+          "i",
+          "I",
+          "\"public\".\"cards\"",
+          "btree",
+          "[\"column_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.columns.columns_board_id_idx_22d32546",
+    "label": "Create index \"columns_board_id_idx_22d32546\" on \"columns\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "columns_board_id_idx_22d32546",
+        "table": "columns"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"columns_board_id_idx_22d32546\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"columns_board_id_idx_22d32546\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"columns_board_id_idx_22d32546\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"columns_board_id_idx_22d32546\"",
+        "sql": "CREATE INDEX \"columns_board_id_idx_22d32546\" ON \"public\".\"columns\" (\"board_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"columns_board_id_idx_22d32546\" exists on \"columns\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"columns_board_id_idx_22d32546\"",
+          "i",
+          "I",
+          "\"public\".\"columns\"",
+          "btree",
+          "[\"board_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.comments.comments_card_id_idx_f8ee65d6",
+    "label": "Create index \"comments_card_id_idx_f8ee65d6\" on \"comments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "comments_card_id_idx_f8ee65d6",
+        "table": "comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"comments_card_id_idx_f8ee65d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"comments_card_id_idx_f8ee65d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"comments_card_id_idx_f8ee65d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"comments_card_id_idx_f8ee65d6\"",
+        "sql": "CREATE INDEX \"comments_card_id_idx_f8ee65d6\" ON \"public\".\"comments\" (\"card_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"comments_card_id_idx_f8ee65d6\" exists on \"comments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"comments_card_id_idx_f8ee65d6\"",
+          "i",
+          "I",
+          "\"public\".\"comments\"",
+          "btree",
+          "[\"card_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.comments.comments_user_id_idx_6c952402",
+    "label": "Create index \"comments_user_id_idx_6c952402\" on \"comments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "comments_user_id_idx_6c952402",
+        "table": "comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"comments_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"comments_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"comments_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"comments_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"comments_user_id_idx_6c952402\" ON \"public\".\"comments\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"comments_user_id_idx_6c952402\" exists on \"comments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"comments_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"comments\"",
+          "btree",
+          "[\"user_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.users.users_role_id_idx_d9467c50",
+    "label": "Create index \"users_role_id_idx_d9467c50\" on \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "users_role_id_idx_d9467c50",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"users_role_id_idx_d9467c50\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"users_role_id_idx_d9467c50\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"users_role_id_idx_d9467c50\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"users_role_id_idx_d9467c50\"",
+        "sql": "CREATE INDEX \"users_role_id_idx_d9467c50\" ON \"public\".\"users\" (\"role_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"users_role_id_idx_d9467c50\" exists on \"users\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"users_role_id_idx_d9467c50\"",
+          "i",
+          "I",
+          "\"public\".\"users\"",
+          "btree",
+          "[\"role_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.board_members.board_members_board_id_fkey",
+    "label": "Add foreign key \"board_members_board_id_fkey\" on \"board_members\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "board_members_board_id_fkey",
+        "table": "board_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"board_members_board_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "board_members_board_id_fkey",
+          "public",
+          "\"public\".\"board_members\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"board_members_board_id_fkey\" on \"board_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"board_members_board_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"board_members\"\nADD CONSTRAINT \"board_members_board_id_fkey\"\nFOREIGN KEY (\"board_id\")\nREFERENCES \"public\".\"boards\" (\"board_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"board_members_board_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "board_members_board_id_fkey",
+          "public",
+          "\"public\".\"board_members\"",
+          "f",
+          "[\"board_id\"]",
+          "\"public\".\"boards\"",
+          "[\"board_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.board_members.board_members_board_role_id_fkey",
+    "label": "Add foreign key \"board_members_board_role_id_fkey\" on \"board_members\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "board_members_board_role_id_fkey",
+        "table": "board_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"board_members_board_role_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "board_members_board_role_id_fkey",
+          "public",
+          "\"public\".\"board_members\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"board_members_board_role_id_fkey\" on \"board_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"board_members_board_role_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"board_members\"\nADD CONSTRAINT \"board_members_board_role_id_fkey\"\nFOREIGN KEY (\"board_role_id\")\nREFERENCES \"public\".\"board_roles\" (\"role_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"board_members_board_role_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "board_members_board_role_id_fkey",
+          "public",
+          "\"public\".\"board_members\"",
+          "f",
+          "[\"board_role_id\"]",
+          "\"public\".\"board_roles\"",
+          "[\"role_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.board_members.board_members_member_id_fkey",
+    "label": "Add foreign key \"board_members_member_id_fkey\" on \"board_members\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "board_members_member_id_fkey",
+        "table": "board_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"board_members_member_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "board_members_member_id_fkey",
+          "public",
+          "\"public\".\"board_members\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"board_members_member_id_fkey\" on \"board_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"board_members_member_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"board_members\"\nADD CONSTRAINT \"board_members_member_id_fkey\"\nFOREIGN KEY (\"member_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"board_members_member_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "board_members_member_id_fkey",
+          "public",
+          "\"public\".\"board_members\"",
+          "f",
+          "[\"member_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.boards.boards_owner_id_fkey",
+    "label": "Add foreign key \"boards_owner_id_fkey\" on \"boards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "boards_owner_id_fkey",
+        "table": "boards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"boards_owner_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "boards_owner_id_fkey",
+          "public",
+          "\"public\".\"boards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"boards_owner_id_fkey\" on \"boards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"boards_owner_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"boards\"\nADD CONSTRAINT \"boards_owner_id_fkey\"\nFOREIGN KEY (\"owner_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"boards_owner_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "boards_owner_id_fkey",
+          "public",
+          "\"public\".\"boards\"",
+          "f",
+          "[\"owner_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.card_executors.card_executors_card_id_fkey",
+    "label": "Add foreign key \"card_executors_card_id_fkey\" on \"card_executors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "card_executors_card_id_fkey",
+        "table": "card_executors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"card_executors_card_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "card_executors_card_id_fkey",
+          "public",
+          "\"public\".\"card_executors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"card_executors_card_id_fkey\" on \"card_executors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"card_executors_card_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"card_executors\"\nADD CONSTRAINT \"card_executors_card_id_fkey\"\nFOREIGN KEY (\"card_id\")\nREFERENCES \"public\".\"cards\" (\"card_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"card_executors_card_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "card_executors_card_id_fkey",
+          "public",
+          "\"public\".\"card_executors\"",
+          "f",
+          "[\"card_id\"]",
+          "\"public\".\"cards\"",
+          "[\"card_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.card_executors.card_executors_executor_id_fkey",
+    "label": "Add foreign key \"card_executors_executor_id_fkey\" on \"card_executors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "card_executors_executor_id_fkey",
+        "table": "card_executors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"card_executors_executor_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "card_executors_executor_id_fkey",
+          "public",
+          "\"public\".\"card_executors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"card_executors_executor_id_fkey\" on \"card_executors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"card_executors_executor_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"card_executors\"\nADD CONSTRAINT \"card_executors_executor_id_fkey\"\nFOREIGN KEY (\"executor_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"card_executors_executor_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "card_executors_executor_id_fkey",
+          "public",
+          "\"public\".\"card_executors\"",
+          "f",
+          "[\"executor_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.cards.cards_column_id_fkey",
+    "label": "Add foreign key \"cards_column_id_fkey\" on \"cards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "cards_column_id_fkey",
+        "table": "cards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"cards_column_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cards_column_id_fkey",
+          "public",
+          "\"public\".\"cards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"cards_column_id_fkey\" on \"cards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"cards_column_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"cards\"\nADD CONSTRAINT \"cards_column_id_fkey\"\nFOREIGN KEY (\"column_id\")\nREFERENCES \"public\".\"columns\" (\"column_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"cards_column_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "cards_column_id_fkey",
+          "public",
+          "\"public\".\"cards\"",
+          "f",
+          "[\"column_id\"]",
+          "\"public\".\"columns\"",
+          "[\"column_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.columns.columns_board_id_fkey",
+    "label": "Add foreign key \"columns_board_id_fkey\" on \"columns\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "columns_board_id_fkey",
+        "table": "columns"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"columns_board_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "columns_board_id_fkey",
+          "public",
+          "\"public\".\"columns\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"columns_board_id_fkey\" on \"columns\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"columns_board_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"columns\"\nADD CONSTRAINT \"columns_board_id_fkey\"\nFOREIGN KEY (\"board_id\")\nREFERENCES \"public\".\"boards\" (\"board_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"columns_board_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "columns_board_id_fkey",
+          "public",
+          "\"public\".\"columns\"",
+          "f",
+          "[\"board_id\"]",
+          "\"public\".\"boards\"",
+          "[\"board_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.comments.comments_card_id_fkey",
+    "label": "Add foreign key \"comments_card_id_fkey\" on \"comments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "comments_card_id_fkey",
+        "table": "comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"comments_card_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "comments_card_id_fkey",
+          "public",
+          "\"public\".\"comments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"comments_card_id_fkey\" on \"comments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"comments_card_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"comments\"\nADD CONSTRAINT \"comments_card_id_fkey\"\nFOREIGN KEY (\"card_id\")\nREFERENCES \"public\".\"cards\" (\"card_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"comments_card_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "comments_card_id_fkey",
+          "public",
+          "\"public\".\"comments\"",
+          "f",
+          "[\"card_id\"]",
+          "\"public\".\"cards\"",
+          "[\"card_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.comments.comments_user_id_fkey",
+    "label": "Add foreign key \"comments_user_id_fkey\" on \"comments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "comments_user_id_fkey",
+        "table": "comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"comments_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "comments_user_id_fkey",
+          "public",
+          "\"public\".\"comments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"comments_user_id_fkey\" on \"comments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"comments_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"comments\"\nADD CONSTRAINT \"comments_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"comments_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "comments_user_id_fkey",
+          "public",
+          "\"public\".\"comments\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"user_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.users.users_role_id_fkey",
+    "label": "Add foreign key \"users_role_id_fkey\" on \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "users_role_id_fkey",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"users_role_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "users_role_id_fkey",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"users_role_id_fkey\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"users_role_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"users\"\nADD CONSTRAINT \"users_role_id_fkey\"\nFOREIGN KEY (\"role_id\")\nREFERENCES \"public\".\"system_roles\" (\"role_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"users_role_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "users_role_id_fkey",
+          "public",
+          "\"public\".\"users\"",
+          "f",
+          "[\"role_id\"]",
+          "\"public\".\"system_roles\"",
+          "[\"role_id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
