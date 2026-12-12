@@ -1,0 +1,147 @@
+// use prisma-8
+
+model User {
+  userId       Int      @id @default(autoincrement()) @map("user_id")
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  photo        String?
+  roleId       Int      @map("role_id")
+
+  role         SystemRole @relation(fields: [roleId], references: [roleId])
+
+  createdAt    DateTime @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt    temporal.UpdatedAt @map("updated_at")
+
+  boards Board[]
+  boardMembers BoardMember[]
+  cardExecutors CardExecutor[]
+  comments  Comment[]
+
+  @@map("users")
+}
+
+model SystemRole {
+  roleId        Int   @id @default(autoincrement()) @map("role_id")
+  roleName      String @unique @map("role_name")
+  users User[]
+
+  @@map("system_roles")
+}
+
+model Board {
+  boardId       Int @id @default(autoincrement()) @map("board_id")
+  ownerId       Int @map("owner_id")
+
+  owner         User  @relation(fields: [ownerId], references: [userId])
+
+  boardName     String @map("board_name")
+  description   String?
+
+  createdAt    DateTime @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt    temporal.UpdatedAt @map("updated_at")
+
+  boardMembers BoardMember[]
+
+  columns Column[]
+
+  @@map("boards")
+}
+
+model BoardMember {
+  boardMemberId   Int @id @default(autoincrement()) @map("board_member_id")
+  boardId   Int @map("board_id")
+
+  board     Board @relation(fields: [boardId], references: [boardId])
+
+  memberId  Int @map("member_id")
+
+  member    User @relation(fields: [memberId], references: [userId])
+
+  boardRoleId   Int @map("board_role_id")
+
+  boardRole   BoardRole @relation(fields: [boardRoleId], references: [roleId])
+
+  createdAt    DateTime @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt    temporal.UpdatedAt @map("updated_at")
+
+  @@unique([boardId, memberId])
+  @@map("board_members")
+}
+
+model BoardRole {
+  roleId  Int @id @default(autoincrement()) @map("role_id")
+  roleName  String @unique @map("role_name")
+
+  boardMembers BoardMember[]
+
+  @@map("board_roles")
+}
+
+model Column {
+  columnId      Int @id @default(autoincrement()) @map("column_id")
+  columnName    String @map("column_name")
+  boardId       Int  @map("board_id")
+  board         Board @relation(fields: [boardId], references: [boardId])
+  position      Int
+
+  createdAt     DateTime @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt     temporal.UpdatedAt @map("updated_at")
+
+  cards Card[]
+
+  @@unique([boardId, position])
+  @@unique([boardId, columnName])
+
+  @@map("columns")
+}
+
+model Card {
+  cardId      Int @id @default(autoincrement()) @map("card_id")
+  title       String
+  description String?
+  deadline    DateTime?
+  columnId   Int  @map("column_id")
+  column      Column @relation(fields: [columnId], references: [columnId])
+  position   Int
+
+  createdAt     DateTime @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt     temporal.UpdatedAt @map("updated_at")
+
+  cardExecutors CardExecutor[]
+  comments      Comment[]
+
+  @@unique([columnId, position])
+  @@map("cards")
+}
+
+model CardExecutor {
+  cardExecutorId    Int @id @default(autoincrement()) @map("card_executor_id")
+  executorId        Int @map("executor_id")
+
+  executor          User @relation(fields: [executorId], references: [userId])
+
+  cardId            Int @map("card_id")
+
+  card              Card @relation(fields: [cardId], references: [cardId])
+
+  @@unique([executorId, cardId])
+  @@map("card_executors")
+}
+
+model Comment {
+  commentId   Int @id @default(autoincrement()) @map("comment_id")
+  userId      Int @map("user_id")
+
+  user        User  @relation(fields: [userId], references: [userId])
+
+  content     String
+  cardId      Int @map("card_id")
+
+  card        Card  @relation(fields: [cardId], references: [cardId])
+
+  createdAt     DateTime @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt     temporal.UpdatedAt @map("updated_at")
+
+  @@map("comments")
+}
