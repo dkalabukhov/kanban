@@ -8,7 +8,6 @@ import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
 import { UsersModule } from '../users/users.module.js';
 import { UsersService } from '../users/users.service.js';
-import { PrismaService } from '../prisma/prisma.service.js';
 
 @Module({
     imports: [
