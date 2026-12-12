@@ -2,9 +2,13 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import type { JwtSignOptions } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport'
 
 @Module({
     imports: [
+        PassportModule.register({
+            defaultStrategy: 'jwt',
+        }),
         JwtModule.registerAsync({
             inject: [ConfigService],
             useFactory: (configService: ConfigService) => ({
@@ -16,6 +20,6 @@ import type { JwtSignOptions } from '@nestjs/jwt';
             })
         })
     ],
-    exports: [JwtModule],
+    exports: [JwtModule, PassportModule],
 })
-export class AuthModule {}
+export class AuthModule { }
