@@ -44,4 +44,16 @@ export class AuthController {
 
         return user;
     }
+
+    @Post('logout')
+    async logout(@Res() response: Response): Promise<{ message: string }> {
+        response.clearCookie('access_token', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+        });
+
+        return { message: 'Вы успешно вышли из системы' };
+    }
 }
