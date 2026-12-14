@@ -1,8 +1,9 @@
-import { Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { BoardsService } from './boards.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CreateBoardDto } from './dto/create-board.dto.js';
 import type { Request } from 'express';
+import { UpdateBoardDto } from './dto/update-board.dto.js';
 
 @Controller('boards')
 export class BoardsController {
@@ -37,12 +38,21 @@ export class BoardsController {
 
     const { userId } = request.user
 
-    const board = await this.boardsService.getBoardById(userId, id);
+    return await this.boardsService.getBoardById(userId, id);
+  }
 
-    if (!board) {
-      throw new NotFoundException();
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  async updateBoard(
+    @Req() request: Request,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateBoardDto: UpdateBoardDto) {
+    if (!request.user) {
+      throw new UnauthorizedException();
     }
 
-    return board;
+    const { userId } = request.user
+
+    return await this.boardsService.updateBoard(userId, id, updateBoardDto);
   }
 }

@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsOptional, IsString } from "class-validator";
 
-export class CreateBoardDto {
+export class UpdateBoardDto {
     @IsOptional()
     @IsString()
     @IsNotEmpty()
