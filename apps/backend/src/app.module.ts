@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { BoardsModule } from './boards/boards.module.js';
+import { BoardMembersModule } from './board-members/board-members.module.js';
 
 @Module({
   controllers: [AppController],
@@ -17,7 +18,8 @@ import { BoardsModule } from './boards/boards.module.js';
     AuthModule,
     UsersModule,
     PrismaModule,
-    BoardsModule
+    BoardsModule,
+    BoardMembersModule
   ],
 })
 export class AppModule {}
