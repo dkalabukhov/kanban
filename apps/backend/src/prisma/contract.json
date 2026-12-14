@@ -716,7 +716,7 @@
                 }
               },
               "userId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -742,7 +742,7 @@
               },
               "user": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "userId"
@@ -1064,6 +1064,7 @@
                   "index": {
                     "name": "board_members_board_id_idx_22d32546"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "board_id"
@@ -1102,6 +1103,7 @@
                   "index": {
                     "name": "board_members_member_id_idx_10d5a0e2"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "member_id"
@@ -1302,6 +1304,7 @@
                   "index": {
                     "name": "card_executors_card_id_idx_f8ee65d6"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "card_id"
@@ -1321,6 +1324,7 @@
                   "index": {
                     "name": "card_executors_executor_id_idx_3cfeafb4"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "executor_id"
@@ -1434,6 +1438,7 @@
                   "index": {
                     "name": "cards_column_id_idx_81374a1c"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "column_id"
@@ -1526,6 +1531,7 @@
                   "index": {
                     "name": "columns_board_id_idx_22d32546"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "board_id"
@@ -1616,7 +1622,7 @@
                 "user_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
-                  "nullable": false
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -1624,6 +1630,7 @@
                   "index": {
                     "name": "comments_card_id_idx_f8ee65d6"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "card_id"
@@ -1643,6 +1650,7 @@
                   "index": {
                     "name": "comments_user_id_idx_6c952402"
                   },
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
                       "user_id"
@@ -1823,7 +1831,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9e4e41a5e396c23ffbdd55ac778eeb8613b923e831c89f11ccbdaf95f190724e"
+    "storageHash": "e8ec806c140c7d37743c4b4ac1f8da4789daefffa56aa93dd68c09f739b4a6be"
   },
   "execution": {
     "executionHash": "e9dfd12879acb47b817bb542ca2ef94187f5ed9c65e996d7d87db01438b7fffe",
