@@ -1,6 +1,7 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AddBoardMemberDto } from './dto/addBoardMemberDto.js';
+import { GetBoardMembersDto } from './dto/getBoardMembersDto.js';
 
 @Injectable()
 export class BoardMembersService {
@@ -52,5 +53,28 @@ export class BoardMembersService {
             memberId,
             boardRole: (boardRole) => boardRole.connect({ roleName: 'member' })
         });
+    }
+
+    async getBoardMembers(userId: number, { boardId }: GetBoardMembersDto) {
+        const board = await this.prismaService.db.orm.public.Board
+            .where({ boardId })
+            .first()
+
+        if (!board) {
+            throw new NotFoundException('Такой доски не существует');
+        }
+
+        const user = await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId: userId, boardId })
+            .first()
+
+        if (!user) {
+            throw new ForbiddenException('У вас нет прав на просмотр участников доски')
+        }
+
+        return await this.prismaService.db.orm.public.BoardMember
+            .where({ boardId })
+            .include('member', (member) => member.select('userId', 'name', 'email', 'photo'))
+            .all()
     }
 }
