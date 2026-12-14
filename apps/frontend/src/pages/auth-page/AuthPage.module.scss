@@ -1,0 +1,47 @@
+.wrapper {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    height: 100vh;
+    background-color: #f8f8f8;
+}
+
+.leftSide {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.title {
+    font-weight: 500;
+    font-size: 32px;
+    color: #000;
+    margin-bottom: 58px;
+}
+
+.rightSide {
+    overflow: hidden;
+}
+
+.authImage {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.formChoice {
+    margin-top: 40px;
+}
+
+.formChoiceText {
+    color: #000;
+}
+
+.formChoiceButton {
+    background: none;
+    border: none;
+    font-size: 16px;
+    font-family: Poppins, sans-serif;
+    color: #0f3dde;
+    cursor: pointer;
+}

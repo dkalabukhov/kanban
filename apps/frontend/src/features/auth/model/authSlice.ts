@@ -1,162 +1,237 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import type { AuthState, LoginDto, RegisterDto, User } from "./types";
 
-export const loginUser = createAsyncThunk<User, LoginDto>(
-    'auth/login',
-    async (credentials) => {
-        const response = await fetch(`/api/auth/login`, {
-            method: 'POST',
-            body: JSON.stringify(credentials),
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            credentials: 'include',
-        });
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-        const data = await response.json();
+import type {
+  ApiError,
+  AuthState,
+  FieldErrors,
+  LoginDto,
+  RegisterDto,
+  User,
+} from './types';
 
-        if (!response.ok) {
-            throw new Error(`Response status: ${response.status}. Message: ${data.message}`);
-        }
+async function parseApiError(response: Response): Promise<ApiError> {
+  let data: Record<string, unknown> = {};
 
+  try {
+    data = await response.json();
+  } catch {
+  }
 
-        return data;
-    });
+  const rawMessage = data.message;
 
-export const registerUser = createAsyncThunk<User, RegisterDto>(
-    'auth/register',
-    async (credentials) => {
-        const response = await fetch('/api/auth/register', {
-            method: 'POST',
-            body: JSON.stringify(credentials),
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            credentials: 'include'
-        });
+  const message = Array.isArray(rawMessage)
+    ? rawMessage.join(', ')
+    : typeof rawMessage === 'string'
+      ? rawMessage
+      : 'Произошла ошибка';
 
-        const data = await response.json()
+  const validFields = ['email', 'password', 'name'];
 
-        if (!response.ok) {
-            throw new Error(`Response status: ${response.status}. Message: ${data.message}`)
-        }
+  const field =
+    typeof data.field === 'string' && validFields.includes(data.field)
+      ? (data.field as keyof FieldErrors)
+      : undefined;
 
-        return data;
-    });
+  return {
+    statusCode: response.status,
+    code: typeof data.code === 'string' ? data.code : 'UNKNOWN_ERROR',
+    message,
+    field,
+  };
+}
+
+export const registerUser = createAsyncThunk<
+  User,
+  RegisterDto,
+  { rejectValue: ApiError }
+>('auth/register', async (credentials, { rejectWithValue }) => {
+  const response = await fetch('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    return rejectWithValue(await parseApiError(response));
+  }
+
+  return (await response.json()) as User;
+});
+
+export const loginUser = createAsyncThunk<
+  User,
+  LoginDto,
+  { rejectValue: ApiError }
+>('auth/login', async (credentials, { rejectWithValue }) => {
+  const response = await fetch('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    return rejectWithValue(await parseApiError(response));
+  }
+
+  return (await response.json()) as User;
+});
 
 export const fetchCurrentUser = createAsyncThunk<
-    User,
-    void,
-    { rejectValue: number }
->(
-    'auth/fetchCurrentUser',
-    async (_, { rejectWithValue }) => {
-        const response = await fetch('/api/auth/me', {
-            credentials: 'include'
-        });
+  User,
+  void,
+  { rejectValue: ApiError }
+>('auth/fetchCurrentUser', async (_, { rejectWithValue }) => {
+  const response = await fetch('/api/auth/me', {
+    credentials: 'include',
+  });
 
-        const data = await response.json();
+  if (!response.ok) {
+    return rejectWithValue(await parseApiError(response));
+  }
 
-        if (!response.ok) {
-            return rejectWithValue(response.status)
-        }
+  return (await response.json()) as User;
+});
 
-        return data;
-    });
+export const logoutUser = createAsyncThunk<
+  void,
+  void,
+  { rejectValue: ApiError }
+>('auth/logoutUser', async (_, { rejectWithValue }) => {
+  const response = await fetch('/api/auth/logout', {
+    method: 'POST',
+    credentials: 'include',
+  });
 
-export const logoutUser = createAsyncThunk<void>(
-    'auth/logoutUser',
-    async () => {
-        const response = await fetch('/api/auth/logout', {
-            method: 'POST',
-            credentials: 'include',
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(`Response status: ${response.status}. Message: ${data.message}`)
-        }
-    }
-)
-
+  if (!response.ok) {
+    return rejectWithValue(await parseApiError(response));
+  }
+});
 
 const initialState: AuthState = {
-    user: null,
-    isAuthenticated: false,
-    isLoading: true,
-    error: null,
+  user: null,
+  isAuthenticated: false,
+  isLoading: true,
+  fieldErrors: {},
+  generalError: null,
 };
 
-
 const authSlice = createSlice({
-    name: 'auth',
-    initialState: initialState,
-    reducers: {},
-    extraReducers: (builder) => {
-        builder
-            .addCase(loginUser.pending, (state) => {
-                state.isLoading = true;
-                state.error = null;
-            })
-            .addCase(loginUser.fulfilled, (state, action) => {
-                const { email, name, userId } = action.payload;
-                state.user = { email, name, userId };
-                state.isAuthenticated = true;
-                state.isLoading = false;
-                state.error = null;
-            })
-            .addCase(loginUser.rejected, (state, action) => {
-                state.isLoading = false;
-                state.error = action.error.message ?? 'Произошла ошибка';
-            })
-            .addCase(registerUser.pending, (state) => {
-                state.isLoading = true;
-                state.error = null;
-            })
-            .addCase(registerUser.fulfilled, (state, action) => {
-                const { email, name, userId } = action.payload;
-                state.isLoading = false;
-                state.isAuthenticated = true;
-                state.error = null;
-                state.user = { email, name, userId }
-            })
-            .addCase(registerUser.rejected, (state, action) => {
-                state.isLoading = false;
-                state.error = action.error.message ?? 'Произошла ошибка';
-            })
-            .addCase(fetchCurrentUser.pending, (state) => {
-                state.isLoading = true;
-            })
-            .addCase(fetchCurrentUser.fulfilled, (state, action) => {
-                const { email, name, userId } = action.payload;
-                state.isLoading = false;
-                state.isAuthenticated = true;
-                state.user = { email, name, userId };
-                state.error = null;
+  name: 'auth',
+  initialState,
+  reducers: {
+    clearAuthErrors: (state) => {
+      state.fieldErrors = {};
+      state.generalError = null;
+    },
 
-            })
-            .addCase(fetchCurrentUser.rejected, (state, action) => {
-                state.isLoading = false;
-                if (action.payload === 401) {
-                    state.user = null;
-                    state.isAuthenticated = false;
-                }
-            })
-            .addCase(logoutUser.pending, (state) => {
-                state.isLoading = true;
-            })
-            .addCase(logoutUser.fulfilled, (state) => {
-                state.isLoading = false;
-                state.isAuthenticated = false;
-                state.user = null;
-                state.error = null;
-            })
-            .addCase(logoutUser.rejected, (state, action) => {
-                state.isLoading = false;
-                state.error = action.error.message ?? 'Произошла ошибка';
-            })
-    }
+    clearFieldError: (
+      state,
+      action: PayloadAction<keyof FieldErrors>,
+    ) => {
+      delete state.fieldErrors[action.payload];
+    },
+  },
+
+  extraReducers: (builder) => {
+    builder
+      .addCase(registerUser.pending, (state) => {
+        state.isLoading = true;
+        state.fieldErrors = {};
+        state.generalError = null;
+      })
+      .addCase(registerUser.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.isAuthenticated = true;
+        state.isLoading = false;
+        state.fieldErrors = {};
+        state.generalError = null;
+      })
+      .addCase(registerUser.rejected, (state, action) => {
+        state.isLoading = false;
+
+        if (action.payload?.field) {
+          state.fieldErrors[action.payload.field] = action.payload.message;
+        } else {
+          state.generalError =
+            action.payload?.message ??
+            action.error.message ??
+            'Произошла ошибка';
+        }
+      })
+      .addCase(loginUser.pending, (state) => {
+        state.isLoading = true;
+        state.fieldErrors = {};
+        state.generalError = null;
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.isAuthenticated = true;
+        state.isLoading = false;
+        state.fieldErrors = {};
+        state.generalError = null;
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.isLoading = false;
+
+        if (action.payload?.field) {
+          state.fieldErrors[action.payload.field] = action.payload.message;
+        } else {
+          state.generalError =
+            action.payload?.message ??
+            action.error.message ??
+            'Произошла ошибка';
+        }
+      })
+      .addCase(fetchCurrentUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(fetchCurrentUser.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.isAuthenticated = true;
+        state.isLoading = false;
+      })
+      .addCase(fetchCurrentUser.rejected, (state, action) => {
+        state.isLoading = false;
+
+        if (action.payload?.statusCode === 401) {
+          state.user = null;
+          state.isAuthenticated = false;
+          return;
+        }
+
+        state.generalError =
+          action.payload?.message ??
+          action.error.message ??
+          'Произошла ошибка';
+      })
+      .addCase(logoutUser.pending, (state) => {
+        state.isLoading = true;
+        state.generalError = null;
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.user = null;
+        state.isAuthenticated = false;
+        state.isLoading = false;
+        state.fieldErrors = {};
+        state.generalError = null;
+      })
+      .addCase(logoutUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.generalError =
+          action.payload?.message ??
+          action.error.message ??
+          'Произошла ошибка';
+      });
+  },
 });
+
+export const { clearAuthErrors, clearFieldError } = authSlice.actions;
 
 export default authSlice.reducer;
