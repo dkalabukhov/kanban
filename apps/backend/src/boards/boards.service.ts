@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateBoardDto } from './dto/create-board.dto.js';
 
 @Injectable()
 export class BoardsService {
-    constructor(private readonly prismaService: PrismaService) {}
+    constructor(private readonly prismaService: PrismaService) { }
 
-    async createBoard(userId: number, { boardName, description}: CreateBoardDto) {
+    async createBoard(userId: number, { boardName, description }: CreateBoardDto) {
         return await this.prismaService.db.transaction(async (tx) => {
             const board = await tx.orm.public.Board.create({
                 boardName,
@@ -19,16 +19,16 @@ export class BoardsService {
             await tx.orm.public.BoardMember.create({
                 boardId,
                 memberId: userId,
-                boardRole: (boardRole) => boardRole.connect({ roleName: 'owner'})
+                boardRole: (boardRole) => boardRole.connect({ roleName: 'owner' })
             })
-            
+
             return board;
         })
     }
 
     async getBoards(userId: number) {
         const memberAndBoards = await this.prismaService.db.orm.public.BoardMember
-            .where({ memberId: userId})
+            .where({ memberId: userId })
             .all()
 
         const boardsIds = memberAndBoards.map((relation) => relation.boardId);
@@ -36,5 +36,24 @@ export class BoardsService {
         return await this.prismaService.db.orm.public.Board
             .where((board) => board.boardId.in(boardsIds))
             .all()
+    }
+
+    async getBoardById(userId: number, boardId: number) {
+        const board = await this.prismaService.db.orm.public.Board
+            .where({ boardId })
+            .first()
+
+        if (!board) {
+            throw new NotFoundException('Такой доски не существует')
+        }
+
+        if (!(await this.prismaService.db.orm.public.BoardMember
+            .where({ boardId, memberId: userId })
+            .first()
+        )) {
+            throw new ForbiddenException('У вас нет доступа к этой доске');
+        }
+
+        return board;
     }
 }

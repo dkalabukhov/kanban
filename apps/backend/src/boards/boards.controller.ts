@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { BoardsService } from './boards.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CreateBoardDto } from './dto/create-board.dto.js';
@@ -26,5 +26,23 @@ export class BoardsController {
     }
 
     return await this.boardsService.getBoards(request.user.userId)
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get(':id')
+  async getBoardById(@Req() request: Request, @Param('id', ParseIntPipe) id: number) {
+    if (!request.user) {
+      throw new UnauthorizedException();
+    }
+
+    const { userId } = request.user
+
+    const board = await this.boardsService.getBoardById(userId, id);
+
+    if (!board) {
+      throw new NotFoundException();
+    }
+
+    return board;
   }
 }
