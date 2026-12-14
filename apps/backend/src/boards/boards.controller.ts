@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, ParseIntPipe, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { BoardsService } from './boards.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CreateBoardDto } from './dto/create-board.dto.js';
@@ -54,5 +54,21 @@ export class BoardsController {
     const { userId } = request.user
 
     return await this.boardsService.updateBoard(userId, id, updateBoardDto);
+  }
+
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  async deleteBoard(
+    @Req() request: Request,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    if (!request.user) {
+      throw new UnauthorizedException();
+    }
+
+    const { userId } = request.user
+
+    await this.boardsService.deleteBoard(userId, id);
   }
 }

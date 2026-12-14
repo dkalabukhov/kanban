@@ -107,4 +107,27 @@ export class BoardsService {
             .where({ boardId })
             .update(updateBoardDto)
     }
+
+    async deleteBoard(userId: number, boardId: number) {
+        const board = await this.prismaService.db.orm.public.Board
+            .where({ boardId })
+            .first()
+
+        if (!board) {
+            throw new NotFoundException('Такой доски не существует');
+        }
+
+        const boardMember = await this.prismaService.db.orm.public.BoardMember
+            .where({ boardId, memberId: userId })
+            .include('boardRole')
+            .first()
+        
+        if (boardMember?.boardRole.roleName !== 'owner') {
+            throw new ForbiddenException('У вас недостаточно прав для удаления доски')
+        }
+
+        await this.prismaService.db.orm.public.Board
+            .where({ boardId })
+            .delete()
+    }
 }
