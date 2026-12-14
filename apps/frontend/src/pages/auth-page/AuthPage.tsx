@@ -5,6 +5,7 @@ import { RegisterForm } from '@/features/auth/ui/RegisterForm/RegisterForm';
 import { LoginForm } from '@/features/auth/ui/LoginForm/LoginForm';
 import { useAppSelector } from '@/app/hooks';
 import { Navigate } from 'react-router';
+import { LoadingSpinner } from '@/shared/ui/LoadingSpinner';
 
 export function AuthPage() {
     const [isRegistering, setIsRegistering] = useState(true)
@@ -16,7 +17,7 @@ export function AuthPage() {
     }
 
     if (isLoading) {
-        return <div>Загрузка...</div>;
+        return <LoadingSpinner />;
     }
 
     return (
