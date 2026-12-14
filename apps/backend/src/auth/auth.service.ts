@@ -2,7 +2,7 @@ import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/co
 import { UsersService } from '../users/users.service.js';
 import * as argon2 from 'argon2';
 import { JwtService } from '@nestjs/jwt';
-import type { User, PublicUser } from '../prisma/types.js';
+import type { PublicUser } from '../prisma/types.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 
@@ -13,9 +13,14 @@ export class AuthService {
         private readonly userService: UsersService,
         private readonly jwtService: JwtService) { }
 
-    async register({ email, name, password, photo }: RegisterDto ): Promise<{ user: PublicUser, accessToken: string }> {
+    async register({ email, name, password, photo }: RegisterDto): Promise<{ user: PublicUser, accessToken: string }> {
         if (!(await this.userService.isUniqueEmail(email))) {
-            throw new ConflictException('Пользователь с таким email уже существует')
+            throw new ConflictException({
+                statusCode: 409,
+                code: 'EMAIL_ALREADY_EXISTS',
+                message: 'Пользователь с таким email уже существует',
+                field: 'email',
+            });
         }
 
         const hash = await argon2.hash(password, {
@@ -27,7 +32,12 @@ export class AuthService {
         try {
             user = await this.userService.createUser(email, name, hash, photo);
         } catch (err) {
-            throw new ConflictException('Пользователь с таким email уже существует')
+            throw new ConflictException({
+                statusCode: 409,
+                code: 'EMAIL_ALREADY_EXISTS',
+                message: 'Пользователь с таким email уже существует',
+                field: 'email',
+            });
         }
 
         const accessToken = await this.jwtService.signAsync({
@@ -39,7 +49,7 @@ export class AuthService {
         return { user: publicUser, accessToken };
     }
 
-    async login({ email, password }: LoginDto): Promise<{ user: PublicUser; accessToken: string }>  {
+    async login({ email, password }: LoginDto): Promise<{ user: PublicUser; accessToken: string }> {
         const user = await this.userService.getUserByEmail(email);
 
         if (!user || !(await argon2.verify(user.passwordHash, password))) {
@@ -53,6 +63,6 @@ export class AuthService {
 
         const { passwordHash, ...publicUser } = user;
 
-        return {user: publicUser, accessToken };
+        return { user: publicUser, accessToken };
     }
 }
