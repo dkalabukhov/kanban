@@ -25,4 +25,16 @@ export class BoardsService {
             return board;
         })
     }
+
+    async getBoards(userId: number) {
+        const memberAndBoards = await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId: userId})
+            .all()
+
+        const boardsIds = memberAndBoards.map((relation) => relation.boardId);
+
+        return await this.prismaService.db.orm.public.Board
+            .where((board) => board.boardId.in(boardsIds))
+            .all()
+    }
 }

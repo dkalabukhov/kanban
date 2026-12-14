@@ -17,4 +17,14 @@ export class BoardsController {
     const { userId } = request.user;
     return await this.boardsService.createBoard(userId, createBoardDto);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get()
+  async getBoards(@Req() request: Request) {
+    if (!request.user) {
+      throw new UnauthorizedException();
+    }
+
+    return await this.boardsService.getBoards(request.user.userId)
+  }
 }
