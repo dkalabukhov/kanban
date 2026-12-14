@@ -7,4 +7,7 @@ backend:
 backend-test:
 	npm run test -w backend
 
-.PHONY: frontend backend backend-test
+seed:
+	npm run seed -w backend
+
+.PHONY: frontend backend backend-test seed

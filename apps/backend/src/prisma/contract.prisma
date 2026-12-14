@@ -52,11 +52,11 @@ model BoardMember {
   boardMemberId   Int @id @default(autoincrement()) @map("board_member_id")
   boardId   Int @map("board_id")
 
-  board     Board @relation(fields: [boardId], references: [boardId])
+  board     Board @relation(fields: [boardId], references: [boardId], onDelete: Cascade)
 
   memberId  Int @map("member_id")
 
-  member    User @relation(fields: [memberId], references: [userId])
+  member    User @relation(fields: [memberId], references: [userId], onDelete: Cascade)
 
   boardRoleId   Int @map("board_role_id")
 
@@ -82,7 +82,7 @@ model Column {
   columnId      Int @id @default(autoincrement()) @map("column_id")
   columnName    String @map("column_name")
   boardId       Int  @map("board_id")
-  board         Board @relation(fields: [boardId], references: [boardId])
+  board         Board @relation(fields: [boardId], references: [boardId], onDelete: Cascade)
   position      Int
 
   createdAt     DateTime @default(now()) @onCreate(now()) @map("created_at")
@@ -102,7 +102,7 @@ model Card {
   description String?
   deadline    DateTime?
   columnId   Int  @map("column_id")
-  column      Column @relation(fields: [columnId], references: [columnId])
+  column     Column @relation(fields: [columnId], references: [columnId], onDelete: Cascade)
   position   Int
 
   createdAt     DateTime @default(now()) @onCreate(now()) @map("created_at")
@@ -119,11 +119,11 @@ model CardExecutor {
   cardExecutorId    Int @id @default(autoincrement()) @map("card_executor_id")
   executorId        Int @map("executor_id")
 
-  executor          User @relation(fields: [executorId], references: [userId])
+  executor          User @relation(fields: [executorId], references: [userId], onDelete: Cascade)
 
   cardId            Int @map("card_id")
 
-  card              Card @relation(fields: [cardId], references: [cardId])
+  card              Card @relation(fields: [cardId], references: [cardId], onDelete: Cascade)
 
   @@unique([executorId, cardId])
   @@map("card_executors")
@@ -131,14 +131,14 @@ model CardExecutor {
 
 model Comment {
   commentId   Int @id @default(autoincrement()) @map("comment_id")
-  userId      Int @map("user_id")
+  userId      Int? @map("user_id")
 
-  user        User  @relation(fields: [userId], references: [userId])
+  user        User?  @relation(fields: [userId], references: [userId], onDelete: SetNull)
 
   content     String
   cardId      Int @map("card_id")
 
-  card        Card  @relation(fields: [cardId], references: [cardId])
+  card        Card  @relation(fields: [cardId], references: [cardId], onDelete: Cascade)
 
   createdAt     DateTime @default(now()) @onCreate(now()) @map("created_at")
   updatedAt     temporal.UpdatedAt @map("updated_at")

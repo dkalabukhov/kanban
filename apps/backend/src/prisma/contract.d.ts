@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9e4e41a5e396c23ffbdd55ac778eeb8613b923e831c89f11ccbdaf95f190724e'>;
+  StorageHashBase<'e8ec806c140c7d37743c4b4ac1f8da4789daefffa56aa93dd68c09f739b4a6be'>;
 export type ExecutionHash =
   ExecutionHashBase<'e9dfd12879acb47b817bb542ca2ef94187f5ed9c65e996d7d87db01438b7fffe'>;
 export type ProfileHash =
@@ -375,7 +375,7 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Comment']['updatedAt'];
     userId: FieldOutputTypes['public']['Comment']['userId'];
     card: public_Card;
-    user: public_User;
+    user: public_User | null;
     readonly [RelationKeys]?: 'card' | 'user';
   };
   export type public_SystemRole = {
@@ -904,7 +904,7 @@ type ContractBase = Omit<
                 readonly user_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -1536,7 +1536,7 @@ type ContractBase = Omit<
                 };
               };
               readonly userId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
@@ -1553,7 +1553,7 @@ type ContractBase = Omit<
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['userId'];
                   readonly targetFields: readonly ['userId'];
