@@ -1,0 +1,43 @@
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreateCardDto } from './dto/createCard.dto.js';
+
+@Injectable()
+export class CardsService {
+    constructor(private readonly prismaService: PrismaService) {}
+
+    async createCard(userId: number, { title, columnId, description, deadline }: CreateCardDto) {
+        const column = await this.prismaService.db.orm.public.Column
+            .where({ columnId })
+            .first()
+
+        if (!column) {
+            throw new NotFoundException('Такой колонки не существует')
+        }
+
+        const user = await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId: userId, boardId: column.boardId })
+            .first()
+
+        if (!user) {
+            throw new ForbiddenException('Вы не являетесь участником доски')
+        }
+
+        const cards = await this.prismaService.db.orm.public.Card
+            .where({ columnId })
+            .all()
+
+        const position = cards.length > 0
+            ? Math.max(...cards.map((card) => card.position)) + 1
+            : 0
+
+        return await this.prismaService.db.orm.public.Card
+            .create({
+                title,
+                columnId,
+                description: description ?? null,
+                deadline: deadline ?? null,
+                position
+            })
+    }
+}
