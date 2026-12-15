@@ -1,7 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateCardDto } from './dto/createCard.dto.js';
 import { GetColumnCardsDto } from './dto/getColumnCards.dto.js';
+import { UpdateCardDto } from './dto/updateCard.dto.js';
 
 @Injectable()
 export class CardsService {
@@ -76,7 +77,7 @@ export class CardsService {
         }
 
         const user = await this.prismaService.db.orm.public.BoardMember
-            .where({ memberId: userId, boardId: card.column.boardId})
+            .where({ memberId: userId, boardId: card.column.boardId })
             .first()
 
         if (!user) {
@@ -84,5 +85,51 @@ export class CardsService {
         }
 
         return card;
+    }
+
+    async updateCard(userId: number, cardId: number, updateCardDto: UpdateCardDto) {
+        const card = await this.prismaService.db.orm.public.Card
+            .where({ cardId })
+            .include('column')
+            .first()
+
+        if (!card) {
+            throw new NotFoundException('Такой карточки не существует')
+        }
+
+        const user = await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId: userId, boardId: card.column.boardId })
+            .first();
+
+        if (!user) {
+            throw new ForbiddenException('Вы не являетесь участником доски');
+        }
+
+
+        const keys = Object.keys(updateCardDto)
+        const entries = Object.entries(updateCardDto)
+
+        if (keys.length === 0) {
+            throw new BadRequestException('Нет полей для обновления')
+        }
+
+        const updateObj: Record<string, any> = {}
+
+        for (const [key, value] of entries) {
+            if (value !== undefined) {
+                if (key === 'title' && value === null) {
+                    throw new BadRequestException('Поле title не может быть пустым')
+                }
+                updateObj[key] = value
+            }
+        }
+
+        if (Object.keys(updateObj).length === 0) {
+            throw new BadRequestException('Нет полей для обновления');
+        }
+
+        return await this.prismaService.db.orm.public.Card
+            .where({ cardId })
+            .update({ ...updateObj });
     }
 }
