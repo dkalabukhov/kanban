@@ -1,12 +1,13 @@
-import { Body, Controller, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Query, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { CardsService } from './cards.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CreateCardDto } from './dto/createCard.dto.js';
 import type { Request } from 'express';
+import { GetColumnCardsDto } from './dto/getColumnCards.dto.js';
 
 @Controller('cards')
 export class CardsController {
-  constructor(private readonly cardsService: CardsService) {}
+  constructor(private readonly cardsService: CardsService) { }
 
   @UseGuards(JwtAuthGuard)
   @Post()
@@ -15,11 +16,26 @@ export class CardsController {
     @Body() createCardDto: CreateCardDto
   ) {
     if (!request.user) {
-      throw new UnauthorizedException('Необходима авторизация')
+      throw new UnauthorizedException('Необходима авторизация');
     }
 
-    const { userId } = request.user
+    const { userId } = request.user;
 
     return await this.cardsService.createCard(userId, createCardDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get()
+  async getColumnCards(
+    @Query() getColumnCardsDto: GetColumnCardsDto,
+    @Req() request: Request
+  ) {
+    if (!request.user) {
+      throw new UnauthorizedException('Необходима авторизация');
+    }
+
+    const { userId } = request.user;
+
+    return await this.cardsService.getColumnCards(userId, getColumnCardsDto)
   }
 }
