@@ -64,4 +64,25 @@ export class CardsService {
             .orderBy((card) => card.position.asc())
             .all();
     }
+
+    async getCardById(userId: number, cardId: number) {
+        const card = await this.prismaService.db.orm.public.Card
+            .where({ cardId })
+            .include('column')
+            .first()
+
+        if (!card) {
+            throw new NotFoundException('Такой карточки не существует')
+        }
+
+        const user = await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId: userId, boardId: card.column.boardId})
+            .first()
+
+        if (!user) {
+            throw new ForbiddenException('Вы не являетесь участником доски')
+        }
+
+        return card;
+    }
 }

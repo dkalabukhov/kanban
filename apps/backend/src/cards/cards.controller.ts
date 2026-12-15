@@ -38,4 +38,19 @@ export class CardsController {
 
     return await this.cardsService.getColumnCards(userId, getColumnCardsDto)
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get(':id')
+  async getCardById(
+    @Param('id', ParseIntPipe) cardId: number,
+    @Req() request: Request
+  ) {
+    if (!request.user) {
+      throw new UnauthorizedException('Необходима авторизация');
+    }
+
+    const { userId } = request.user;
+
+    return await this.cardsService.getCardById(userId, cardId);
+  }
 }
