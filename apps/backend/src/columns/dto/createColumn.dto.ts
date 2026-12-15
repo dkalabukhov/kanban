@@ -1,8 +1,9 @@
 import { Type } from "class-transformer";
-import { IsInt, IsNotEmpty, IsPositive, IsString } from "class-validator";
+import { IsInt, IsPositive, IsString, Matches, MaxLength } from "class-validator";
 
 export class CreateColumnDto {
-    @IsNotEmpty()
+    @MaxLength(50)
+    @Matches(/\S/)
     @IsString()
     columnName: string
 

@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Post, Query, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { ColumnsService } from './columns.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import type { Request } from 'express';
 import { CreateColumnDto } from './dto/createColumn.dto.js';
 import { GetColumnsDto } from './dto/getColumns.dto.js';
+import { UpdateColumnDto } from './dto/updateColumn.dto.js';
 
 @Controller('columns')
 export class ColumnsController {
@@ -34,5 +35,20 @@ export class ColumnsController {
     const { userId } = request.user;
 
     return await this.columnsService.getColumns(userId, getColumnsDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  async updateColumn(
+      @Req() request: Request,
+      @Body() updateColumnDto: UpdateColumnDto,
+      @Param('id', ParseIntPipe) columnId: number) {
+    if (!request.user) {
+      throw new UnauthorizedException('У вас нет прав на изменение колонки')
+    }
+
+    const { userId } = request.user;
+
+    return await this.columnsService.updateColumn(userId, columnId, updateColumnDto);
   }
 }
