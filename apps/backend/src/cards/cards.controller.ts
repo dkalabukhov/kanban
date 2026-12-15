@@ -5,6 +5,7 @@ import { CreateCardDto } from './dto/createCard.dto.js';
 import type { Request } from 'express';
 import { GetColumnCardsDto } from './dto/getColumnCards.dto.js';
 import { UpdateCardDto } from './dto/updateCard.dto.js';
+import { MoveCardDto } from './dto/moveCard.dto.js';
 
 @Controller('cards')
 export class CardsController {
@@ -53,6 +54,22 @@ export class CardsController {
     const { userId } = request.user;
 
     return await this.cardsService.getCardById(userId, cardId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id/move')
+  async moveCard(
+    @Req() request: Request,
+    @Param('id', ParseIntPipe) cardId: number,
+    @Body() moveCardDto: MoveCardDto,
+  ) {
+    if (!request.user) {
+      throw new UnauthorizedException('Необходима авторизация');
+    }
+
+    const { userId } = request.user;
+
+    return await this.cardsService.moveCard(userId, cardId, moveCardDto)
   }
 
   @UseGuards(JwtAuthGuard)
