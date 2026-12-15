@@ -5,6 +5,7 @@ import { GetBoardMembersDto } from './dto/getBoardMembers.dto.js';
 import { UpdateBoardMemberRoleDto } from './dto/updateBoardMemberRole.dto.js';
 import { DeleteBoardMemberDto } from './dto/deleteBoardMember.dto.js';
 import { BoardMemberWithRole } from '../prisma/types.js';
+import { LeaveBoardDto } from './dto/leaveBoard.dto.js';
 
 @Injectable()
 export class BoardMembersService {
@@ -175,7 +176,34 @@ export class BoardMembersService {
         this.checkRights(user, targetUser);
 
         return await this.prismaService.db.orm.public.BoardMember
-            .where({ memberId, boardId})
+            .where({ memberId, boardId })
+            .delete()
+    }
+
+    async leaveBoard(userId: number, { boardId }: LeaveBoardDto) {
+        const board = await this.prismaService.db.orm.public.Board
+            .where({ boardId })
+            .first()
+
+        if (!board) {
+            throw new NotFoundException('Такой доски не существует');
+        }
+
+        const user = await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId: userId, boardId })
+            .include('boardRole')
+            .first()
+
+        if (!user) {
+            throw new NotFoundException('Вы не являетесь участником этой доски');
+        }
+
+        if (user.boardRole.roleName === 'owner') {
+            throw new ForbiddenException('Владелец доски не может покинуть доску')
+        }
+
+        return await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId: userId, boardId })
             .delete()
     }
 }

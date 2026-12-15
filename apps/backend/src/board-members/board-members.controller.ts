@@ -6,6 +6,7 @@ import type { Request } from 'express';
 import { GetBoardMembersDto } from './dto/getBoardMembers.dto.js';
 import { UpdateBoardMemberRoleDto } from './dto/updateBoardMemberRole.dto.js';
 import { DeleteBoardMemberDto } from './dto/deleteBoardMember.dto.js';
+import { LeaveBoardDto } from './dto/leaveBoard.dto.js';
 
 @Controller('board-members')
 export class BoardMembersController {
@@ -51,6 +52,18 @@ export class BoardMembersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Delete('leave')
+  async leaveBoard(@Req() request: Request, @Body() leaveBoardDto: LeaveBoardDto) {
+    if (!request.user) {
+      throw new UnauthorizedException('У вас нет прав на удаление участника из доски');
+    }
+
+    const { userId } = request.user;
+
+    return this.boardMembersService.leaveBoard(userId, leaveBoardDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   async deleteBoardMember(
     @Param('id', ParseIntPipe) id: number,
@@ -65,5 +78,4 @@ export class BoardMembersController {
 
     return await this.boardMembersService.deleteBoardMember(userId, id, deleteBoardMemberDto);
   }
-
 }
