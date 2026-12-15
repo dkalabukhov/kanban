@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateColumnDto } from './dto/createColumn.dto.js';
 import { GetColumnsDto } from './dto/getColumns.dto.js';
@@ -102,5 +102,51 @@ export class ColumnsService {
         return await this.prismaService.db.orm.public.Column
             .where({ columnId })
             .update({ columnName })
+    }
+
+    async deleteColumn(userId: number, columnId: number) {
+        const column = await this.prismaService.db.orm.public.Column
+            .where({ columnId })
+            .first()
+
+        if (!column) {
+            throw new NotFoundException('Такой колонки не существует')
+        }
+
+        const boardId = column.boardId;
+
+        const user = await this.prismaService.db.orm.public.BoardMember
+            .where({ boardId, memberId: userId })
+            .include('boardRole')
+            .first()
+
+        if (!user) {
+            throw new ForbiddenException('Вы не являетесь участником доски')
+        }
+
+        const requiredRoles = ['owner', 'admin'];
+
+        if (!requiredRoles.includes(user.boardRole.roleName)) {
+            throw new ForbiddenException('У вас нет прав на изменение колонки')
+        }
+
+        await this.prismaService.db.transaction(async (tx) => {
+            await tx.orm.public.Column
+                .where({ columnId })
+                .delete();
+
+            const columns = await tx.orm.public.Column
+                .where({ boardId })
+                .orderBy((column) => column.position.asc())
+                .all();
+
+            for (const currentColumn of columns) {
+                if (currentColumn.position > column.position) {
+                    await tx.orm.public.Column
+                        .where({ columnId: currentColumn.columnId })
+                        .update({ position: currentColumn.position - 1 });
+                }
+            }
+        });
     }
 }
