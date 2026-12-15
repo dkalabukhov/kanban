@@ -11,3 +11,7 @@ export type Board = Scalars<Models.public_Board>;
 export type Card = Scalars<Models.public_Card>;
 export type Column = Scalars<Models.public_Column>;
 export type Comment = Scalars<Models.public_Comment>;
+export type BoardMemberWithRole = Shape<
+    Models.public_BoardMember,
+    { '+': 'boardRole' }
+>;
