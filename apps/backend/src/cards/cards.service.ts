@@ -105,7 +105,6 @@ export class CardsService {
             throw new ForbiddenException('Вы не являетесь участником доски');
         }
 
-
         const keys = Object.keys(updateCardDto)
         const entries = Object.entries(updateCardDto)
 
@@ -131,5 +130,43 @@ export class CardsService {
         return await this.prismaService.db.orm.public.Card
             .where({ cardId })
             .update({ ...updateObj });
+    }
+
+    async deleteCard(userId: number, cardId: number) {
+        const card = await this.prismaService.db.orm.public.Card
+            .where({ cardId })
+            .include('column')
+            .first()
+
+        if (!card) {
+            throw new NotFoundException('Такой карточки не существует')
+        }
+
+        const user = await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId: userId, boardId: card.column.boardId })
+            .first()
+
+        if (!user) {
+            throw new ForbiddenException('Вы не являетесь участником доски')
+        }
+
+        await this.prismaService.db.transaction(async (tx) => {
+            await tx.orm.public.Card
+                .where({ cardId })
+                .delete();
+
+            const cards = await tx.orm.public.Card
+                .where({ columnId: card.column.columnId })
+                .orderBy((card) => card.position.asc())
+                .all();
+
+            for (const currentCard of cards) {
+                if (currentCard.position > card.position) {
+                    await tx.orm.public.Card
+                        .where({ cardId: currentCard.cardId })
+                        .update({ position: currentCard.position - 1 });
+                }
+            }
+        });
     }
 }

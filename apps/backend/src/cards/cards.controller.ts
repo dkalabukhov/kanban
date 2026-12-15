@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { CardsService } from './cards.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CreateCardDto } from './dto/createCard.dto.js';
@@ -71,4 +71,18 @@ export class CardsController {
     return await this.cardsService.updateCard(userId, cardId, updateCardDto);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  async deleteCard(
+    @Req() request: Request,
+    @Param('id', ParseIntPipe) cardId: number,
+  ) {
+    if (!request.user) {
+      throw new UnauthorizedException('Необходима авторизация');
+    }
+
+    const { userId } = request.user;
+
+    return await this.cardsService.deleteCard(userId, cardId);
+  }
 }
