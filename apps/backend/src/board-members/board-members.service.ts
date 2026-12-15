@@ -1,7 +1,8 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { AddBoardMemberDto } from './dto/addBoardMemberDto.js';
-import { GetBoardMembersDto } from './dto/getBoardMembersDto.js';
+import { AddBoardMemberDto } from './dto/addBoardMember.dto.js';
+import { GetBoardMembersDto } from './dto/getBoardMembers.dto.js';
+import { UpdateBoardMemberRoleDto } from './dto/updateBoardMemberRole.dto.js';
 
 @Injectable()
 export class BoardMembersService {
@@ -75,6 +76,62 @@ export class BoardMembersService {
         return await this.prismaService.db.orm.public.BoardMember
             .where({ boardId })
             .include('member', (member) => member.select('userId', 'name', 'email', 'photo'))
+            .include('boardRole')
             .all()
+    }
+
+    async updateBoardMemberRole(
+        userId: number,
+        memberId: number,
+        { newRole, boardId }: UpdateBoardMemberRoleDto) {
+        const board = await this.prismaService.db.orm.public.Board
+            .where({ boardId })
+            .first()
+
+        if (!board) {
+            throw new NotFoundException('Такой доски не существует');
+        }
+
+        const user = await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId: userId, boardId })
+            .include("boardRole")
+            .first()
+
+        if (!user) {
+            throw new ForbiddenException('Вы не являетесь участников этой доски');
+        }
+
+        const requiredRoles = ['admin', 'owner'];
+
+        if (!requiredRoles.includes(user.boardRole.roleName)) {
+            throw new ForbiddenException('У вас нет прав на обновление роли');
+        }
+
+        const targetUser = await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId, boardId})
+            .include('boardRole')
+            .first()
+
+        if (!targetUser) {
+            throw new NotFoundException('Такого пользователя не существует');
+        }
+
+        if (targetUser.boardRole.roleName === 'owner' ||
+            (user.boardRole.roleName === 'admin' && targetUser.boardRole.roleName === 'admin')) {
+                throw new ForbiddenException('У вас нет прав на изменение роли данного участника');
+            }
+
+        if (targetUser.boardRole.roleName === newRole) {
+            throw new ConflictException('Пользователь уже имеет данную роль');
+        }
+
+        await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId, boardId })
+            .update({ boardRole: (boardRole) => boardRole.connect({ roleName: newRole }) });
+
+        return await this.prismaService.db.orm.public.BoardMember
+            .where({ memberId, boardId })
+            .include('boardRole')
+            .first();
     }
 }
