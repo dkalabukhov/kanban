@@ -56,4 +56,19 @@ export class CommentsController {
 
     return await this.commentsService.updateComment(userId, commentId, updateCommentDto);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete(":id")
+  async deleteComment(
+    @Req() request: Request,
+    @Param('id', ParseIntPipe) commentId: number,
+  ) {
+    if (!request.user) {
+      throw new UnauthorizedException('Необходима авторизация');
+    }
+
+    const { userId } = request.user;
+
+    return await this.commentsService.deleteComment(userId, commentId);
+  }
 }

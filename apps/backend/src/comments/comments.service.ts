@@ -70,7 +70,7 @@ export class CommentsService {
     }
 
     const column = await this.prismaService.db.orm.public.Column
-      .where({ columnId: comment.card.columnId})
+      .where({ columnId: comment.card.columnId })
       .first()
 
     if (!column) {
@@ -78,7 +78,7 @@ export class CommentsService {
     }
 
     const user = await this.prismaService.db.orm.public.BoardMember
-      .where({ memberId: userId, boardId: column.boardId})
+      .where({ memberId: userId, boardId: column.boardId })
       .first()
 
     if (!user) {
@@ -92,5 +92,43 @@ export class CommentsService {
     return await this.prismaService.db.orm.public.Comment
       .where({ commentId })
       .update({ content })
+  }
+
+  async deleteComment(userId: number, commentId: number) {
+    const comment = await this.prismaService.db.orm.public.Comment
+      .where({ commentId })
+      .include('card')
+      .first()
+
+    if (!comment) {
+      throw new NotFoundException('Такого комментария не существует')
+    }
+
+    const column = await this.prismaService.db.orm.public.Column
+      .where({ columnId: comment.card.columnId })
+      .first()
+
+    if (!column) {
+      throw new NotFoundException('Проблема с таблицей')
+    }
+
+    const user = await this.prismaService.db.orm.public.BoardMember
+      .where({ memberId: userId, boardId: column.boardId })
+      .include('boardRole')
+      .first()
+
+    if (!user) {
+      throw new ForbiddenException('Вы не являетесь участником доски');
+    }
+
+    if (user.boardRole.roleName === 'member') {
+      if (comment.userId !== userId) {
+        throw new ForbiddenException('Вы не можете удалять чужие комментарии');
+      }
+    }
+
+    return await this.prismaService.db.orm.public.Comment
+      .where({ commentId })
+      .delete()
   }
 }
