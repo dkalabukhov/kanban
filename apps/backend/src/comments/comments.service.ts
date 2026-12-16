@@ -53,9 +53,44 @@ export class CommentsService {
     }
 
     return await this.prismaService.db.orm.public.Comment
-        .where({ cardId })
-        .include('user', (user) => user.select('userId', 'name', 'email', 'photo'))
-        .orderBy((fields) => fields.createdAt.asc())
-        .all()
+      .where({ cardId })
+      .include('user', (user) => user.select('userId', 'name', 'email', 'photo'))
+      .orderBy((fields) => fields.createdAt.asc())
+      .all()
+  }
+
+  async updateComment(userId: number, commentId: number, { content }: UpdateCommentDto) {
+    const comment = await this.prismaService.db.orm.public.Comment
+      .where({ commentId })
+      .include('card')
+      .first()
+
+    if (!comment) {
+      throw new NotFoundException('Такого комментария не существует')
+    }
+
+    const column = await this.prismaService.db.orm.public.Column
+      .where({ columnId: comment.card.columnId})
+      .first()
+
+    if (!column) {
+      throw new NotFoundException('Проблема с таблицей')
+    }
+
+    const user = await this.prismaService.db.orm.public.BoardMember
+      .where({ memberId: userId, boardId: column.boardId})
+      .first()
+
+    if (!user) {
+      throw new ForbiddenException('Вы не являетесь участником доски');
+    }
+
+    if (userId !== comment.userId) {
+      throw new ForbiddenException('Вы не являетесь автором комментария')
+    }
+
+    return await this.prismaService.db.orm.public.Comment
+      .where({ commentId })
+      .update({ content })
   }
 }

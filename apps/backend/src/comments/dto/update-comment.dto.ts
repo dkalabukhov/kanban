@@ -1,4 +1,8 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateCommentDto } from './create-comment.dto.js';
+import { IsString, Matches, MaxLength } from "class-validator";
 
-export class UpdateCommentDto extends PartialType(CreateCommentDto) {}
+export class UpdateCommentDto {
+    @MaxLength(2000)
+    @Matches(/\S/)
+    @IsString()
+    content: string;
+}

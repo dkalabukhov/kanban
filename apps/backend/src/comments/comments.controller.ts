@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, UnauthorizedException, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, UnauthorizedException, Query, ParseIntPipe } from '@nestjs/common';
 import { CommentsService } from './comments.service.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
 import { UpdateCommentDto } from './dto/update-comment.dto.js';
@@ -39,5 +39,21 @@ export class CommentsController {
     const { userId } = request.user;
 
     return await this.commentsService.getComments(userId, getCommentsDto)
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  async updateComment(
+    @Req() request: Request,
+    @Param('id', ParseIntPipe) commentId: number,
+    @Body() updateCommentDto: UpdateCommentDto,
+  ) {
+    if (!request.user) {
+      throw new UnauthorizedException('Необходима авторизация');
+    }
+
+    const { userId } = request.user;
+
+    return await this.commentsService.updateComment(userId, commentId, updateCommentDto);
   }
 }
