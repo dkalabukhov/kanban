@@ -9,6 +9,7 @@ import { BoardsModule } from './boards/boards.module.js';
 import { BoardMembersModule } from './board-members/board-members.module.js';
 import { ColumnsModule } from './columns/columns.module.js';
 import { CardsModule } from './cards/cards.module.js';
+import { CardExecutorsModule } from './card-executors/card-executors.module.js';
 
 @Module({
   controllers: [AppController],
@@ -23,7 +24,8 @@ import { CardsModule } from './cards/cards.module.js';
     BoardsModule,
     BoardMembersModule,
     ColumnsModule,
-    CardsModule
+    CardsModule,
+    CardExecutorsModule
   ],
 })
 export class AppModule {}
