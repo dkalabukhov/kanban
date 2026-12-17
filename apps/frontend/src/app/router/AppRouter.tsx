@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { App } from "../../App";
 import { AuthPage } from "../../pages/auth-page/AuthPage";
 import { ProtectedRoute } from "./ProtectedRoute";
-import { DashBoardPage } from "../../pages/dashboard-page/DashBoardPage";
+import { DashBoardPage } from "@/pages/dashboard-page/ui/DashBoardPage";
 
 export function AppRouter() {
     return (
