@@ -11,4 +11,6 @@ export type BoardState = {
   boards: Board[];
   isLoading: boolean;
   error: string | null;
+  isCreating: boolean;
+  createError: string | null;
 };
