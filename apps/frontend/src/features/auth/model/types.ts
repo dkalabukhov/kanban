@@ -1,4 +1,8 @@
 
+import type { ApiError } from '@/shared/api';
+
+export type { ApiError };
+
 export type User = {
   userId: number;
   name: string;
@@ -9,13 +13,6 @@ export type FieldErrors = {
   email?: string;
   password?: string;
   name?: string;
-};
-
-export type ApiError = {
-  statusCode: number;
-  code: string;
-  message: string;
-  field?: keyof FieldErrors;
 };
 
 export type AuthState = {

@@ -35,7 +35,7 @@ export function LoginForm() {
 
   const validatePassword = (password: string): string | undefined => {
     if (password.trim().length === 0) {
-        return 'Введите пароль'
+      return 'Введите пароль'
     }
   };
 
@@ -111,15 +111,13 @@ export function LoginForm() {
       if (
         typeof err === 'object' &&
         err !== null &&
-        'field' in err 
+        'message' in err &&
+        typeof err.message === 'string'
       ) {
-        toast.error('message' in err ? String(err.message) : 'Произошла ошибка')
-        return;
+        toast.error(err.message);
       } else {
-            toast.error(
-                err instanceof Error ? err.message : 'Произошла ошибка',
-            );
-        }
+        toast.error('Произошла ошибка');
+      }
     }
   };
 
