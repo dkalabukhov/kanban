@@ -1,0 +1,100 @@
+
+@use '@/app/styles/variables' as *;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(0 0 0 / 35%);
+  animation: overlayShow 150ms ease;
+}
+
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1001;
+  width: calc(100% - 32px);
+  max-width: 420px;
+  padding: 28px;
+  transform: translate(-50%, -50%);
+  background: $color-panel;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 8%);
+  animation: contentShow 150ms ease;
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.description {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: $color-text-secondary;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 28px;
+
+  button {
+    padding: 9px 16px;
+    border-radius: $radius-sm;
+    font-weight: 500;
+    transition: $transition-fast;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.cancelButton {
+  border: 1px solid $color-border;
+  background: $color-panel;
+  color: $color-text;
+
+  &:hover:not(:disabled) {
+    background: $color-surface;
+  }
+}
+
+.confirmButton {
+  border: 1px solid $color-primary;
+  background: $color-primary;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: $color-primary-hover;
+  }
+}
+
+@keyframes overlayShow {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes contentShow {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}

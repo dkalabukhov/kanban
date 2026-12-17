@@ -2,19 +2,23 @@ import { useEffect, useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { fetchBoards } from '@/entities/board/model/boardSlice';
-import { LoadingSpinner } from '@/shared/ui/LoadingSpinner';
+import { LoadingSpinner } from '@/shared/ui/loading-spinner/LoadingSpinner';
 import { BoardModal } from '@/features/manage-board/ui/board-modal/BoardModal';
 import { deleteBoardThunk } from '@/entities/board/model/boardSlice';
 import { Link, useNavigate } from 'react-router';
 import type { Board } from '@/entities/board/model/types';
+import toast from 'react-hot-toast';
 
 import styles from './DashboardPage.module.scss';
 import { logoutUser } from '@/features/auth/model/authSlice';
+import { ConfirmModal } from '@/shared/ui/confirm-modal/ConfirmModal';
+import { getErrorMessage } from '@/shared/helpers/getErrorMessage';
 
 export function DashBoardPage() {
     const dispatch = useAppDispatch();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [boardToEdit, setBoardToEdit] = useState<Board | null>(null);
+    const [boardToDelete, setBoardToDelete] = useState<number | null>(null);
 
 
     const navigate = useNavigate();
@@ -42,16 +46,6 @@ export function DashBoardPage() {
         setIsModalOpen(false);
         setBoardToEdit(null);
     }
-
-    const handleDelete = (boardId: number) => {
-        const confirmed = window.confirm(
-            'Вы действительно хотите удалить эту доску?',
-        );
-
-        if (confirmed) {
-            dispatch(deleteBoardThunk(boardId));
-        }
-    };
 
     const { boards, isLoading, error, isDeleting, deleteError } = useAppSelector(
         (state) => state.board,
@@ -148,7 +142,7 @@ export function DashBoardPage() {
                                         <button
                                             type="button"
                                             className={styles.deleteButton}
-                                            onClick={() => handleDelete(board.boardId)}
+                                            onClick={() => setBoardToDelete(board.boardId)}
                                             disabled={isDeleting}
                                         >
                                             Удалить
@@ -166,6 +160,25 @@ export function DashBoardPage() {
                     onClose={handleCloseModal}
                 />
             )}
+            <ConfirmModal
+                open={boardToDelete !== null}
+                title="Удалить доску?"
+                description="Это действие нельзя отменить. Доска будет удалена."
+                confirmText="Удалить"
+                cancelText="Отмена"
+                isLoading={isDeleting}
+                onConfirm={async () => {
+                    if (boardToDelete === null) return;
+
+                    try {
+                        await dispatch(deleteBoardThunk(boardToDelete)).unwrap();
+                        setBoardToDelete(null);
+                    } catch (err) {
+                        toast(getErrorMessage(err));
+                    }
+                }}
+                onCancel={() => setBoardToDelete(null)}
+            />
         </main>
     );
 }

@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router";
 import { useAppSelector } from "../hooks";
-import { LoadingSpinner } from "@/shared/ui/LoadingSpinner";
+import { LoadingSpinner } from "@/shared/ui/loading-spinner/LoadingSpinner";
 
 export function ProtectedRoute() {
     const { isLoading, isAuthenticated } = useAppSelector((state) => state.auth)

@@ -5,7 +5,7 @@ import { RegisterForm } from '@/features/auth/ui/RegisterForm/RegisterForm';
 import { LoginForm } from '@/features/auth/ui/LoginForm/LoginForm';
 import { useAppSelector } from '@/app/hooks';
 import { Navigate } from 'react-router';
-import { LoadingSpinner } from '@/shared/ui/LoadingSpinner';
+import { LoadingSpinner } from '@/shared/ui/loading-spinner/LoadingSpinner';
 
 export function AuthPage() {
     const [isRegistering, setIsRegistering] = useState(true)
