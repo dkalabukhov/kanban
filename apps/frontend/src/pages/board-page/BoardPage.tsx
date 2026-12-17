@@ -1,5 +1,5 @@
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
@@ -8,10 +8,13 @@ import { fetchColumns } from '@/entities/column/model/columnSlice';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner/LoadingSpinner';
 
 import styles from './BoardPage.module.scss';
+import { ColumnModal } from '@/features/manage-board/ui/column-modal/ColumnModal';
 
 export function BoardPage() {
     const { boardId } = useParams<{ boardId: string }>();
     const dispatch = useAppDispatch();
+
+    const [isColumnModalOpen, setIsColumnModalOpen] = useState(false);
 
     const {
         selectedBoard,
@@ -76,6 +79,16 @@ export function BoardPage() {
                     </div>
                 </header>
 
+                <div className={styles.controls}>
+                    <button
+                        type="button"
+                        className={styles.addColumnButton}
+                        onClick={() => setIsColumnModalOpen(true)}
+                    >
+                        + Добавить колонку
+                    </button>
+                </div>
+
                 {columns.length === 0 ? (
                     <div className={styles.empty}>
                         <h2>Пока нет колонок</h2>
@@ -96,6 +109,12 @@ export function BoardPage() {
                     </section>
                 )}
             </div>
+            {isColumnModalOpen && selectedBoard && (
+                <ColumnModal
+                    boardId={selectedBoard.boardId}
+                    onClose={() => setIsColumnModalOpen(false)}
+                />
+            )}
         </main>
     );
 }
