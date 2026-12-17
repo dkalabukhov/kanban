@@ -14,6 +14,8 @@
 
 .header {
   margin-bottom: 32px;
+  display: flex;
+  justify-content: space-between;
 }
 
 .title {
@@ -94,5 +96,19 @@
 
   .boardGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+.createButton {
+  padding: 11px 18px;
+  border: none;
+  border-radius: $radius-sm;
+  background: $color-primary;
+  color: white;
+  font-weight: 500;
+  transition: background-color $transition-fast;
+
+  &:hover {
+    background: $color-primary-hover;
   }
 }
