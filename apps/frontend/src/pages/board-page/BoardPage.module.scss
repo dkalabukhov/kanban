@@ -1,0 +1,92 @@
+@use '@/app/styles/variables' as *;
+
+.page {
+    min-height: 100vh;
+    padding: 48px 32px;
+    background-color: $color-bg;
+}
+
+.container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 32px;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $color-text;
+}
+
+.description {
+    margin-top: 8px;
+    font-size: 14px;
+    color: $color-text-secondary;
+}
+
+.columns {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 16px;
+}
+
+.column {
+    flex: 0 0 280px;
+    min-height: 400px;
+    padding: 18px;
+    background-color: $color-panel;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+}
+
+.columnTitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: $color-text;
+}
+
+.empty {
+    padding: 64px 24px;
+    text-align: center;
+    background-color: $color-panel;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+
+    h2 {
+        margin-bottom: 8px;
+        font-size: 18px;
+        font-weight: 600;
+        color: $color-text;
+    }
+
+    p {
+        color: $color-text-secondary;
+    }
+}
+
+.error {
+    color: $color-danger;
+}
+
+.header {
+    margin-bottom: 32px;
+}
+
+.backButton {
+    display: inline-block;
+    margin-bottom: 24px;
+    color: $color-text-secondary;
+    font-size: 14px;
+    transition: color $transition-fast;
+
+    &:hover {
+        color: $color-primary;
+    }
+}
