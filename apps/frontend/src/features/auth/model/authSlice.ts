@@ -1,8 +1,9 @@
 
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
+import { api, type ApiError } from '@/shared/api';
+
 import type {
-  ApiError,
   AuthState,
   FieldErrors,
   LoginDto,
@@ -10,35 +11,38 @@ import type {
   User,
 } from './types';
 
-async function parseApiError(response: Response): Promise<ApiError> {
-  let data: Record<string, unknown> = {};
-
-  try {
-    data = await response.json();
-  } catch {
+// Преобразование неизвестной ошибки в ApiError
+function normalizeApiError(error: unknown): ApiError {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'statusCode' in error &&
+    'message' in error &&
+    typeof error.statusCode === 'number' &&
+    typeof error.message === 'string'
+  ) {
+    return error as ApiError;
   }
 
-  const rawMessage = data.message;
-
-  const message = Array.isArray(rawMessage)
-    ? rawMessage.join(', ')
-    : typeof rawMessage === 'string'
-      ? rawMessage
-      : 'Произошла ошибка';
-
-  const validFields = ['email', 'password', 'name'];
-
-  const field =
-    typeof data.field === 'string' && validFields.includes(data.field)
-      ? (data.field as keyof FieldErrors)
-      : undefined;
-
   return {
-    statusCode: response.status,
-    code: typeof data.code === 'string' ? data.code : 'UNKNOWN_ERROR',
-    message,
-    field,
+    statusCode: 0,
+    code: 'NETWORK_ERROR',
+    message:
+      error instanceof Error
+        ? error.message
+        : 'Не удалось выполнить запрос',
   };
+}
+
+// Проверка, относится ли ошибка к полю формы
+function getFieldError(field?: string): keyof FieldErrors | undefined {
+  const validFields: (keyof FieldErrors)[] = [
+    'email',
+    'password',
+    'name',
+  ];
+
+  return validFields.find((item) => item === field);
 }
 
 export const registerUser = createAsyncThunk<
@@ -46,20 +50,11 @@ export const registerUser = createAsyncThunk<
   RegisterDto,
   { rejectValue: ApiError }
 >('auth/register', async (credentials, { rejectWithValue }) => {
-  const response = await fetch('/api/auth/register', {
-    method: 'POST',
-    body: JSON.stringify(credentials),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    return rejectWithValue(await parseApiError(response));
+  try {
+    return await api.post<User>('/auth/register', credentials);
+  } catch (error) {
+    return rejectWithValue(normalizeApiError(error));
   }
-
-  return (await response.json()) as User;
 });
 
 export const loginUser = createAsyncThunk<
@@ -67,20 +62,11 @@ export const loginUser = createAsyncThunk<
   LoginDto,
   { rejectValue: ApiError }
 >('auth/login', async (credentials, { rejectWithValue }) => {
-  const response = await fetch('/api/auth/login', {
-    method: 'POST',
-    body: JSON.stringify(credentials),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    return rejectWithValue(await parseApiError(response));
+  try {
+    return await api.post<User>('/auth/login', credentials);
+  } catch (error) {
+    return rejectWithValue(normalizeApiError(error));
   }
-
-  return (await response.json()) as User;
 });
 
 export const fetchCurrentUser = createAsyncThunk<
@@ -88,15 +74,11 @@ export const fetchCurrentUser = createAsyncThunk<
   void,
   { rejectValue: ApiError }
 >('auth/fetchCurrentUser', async (_, { rejectWithValue }) => {
-  const response = await fetch('/api/auth/me', {
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    return rejectWithValue(await parseApiError(response));
+  try {
+    return await api.get<User>('/auth/me');
+  } catch (error) {
+    return rejectWithValue(normalizeApiError(error));
   }
-
-  return (await response.json()) as User;
 });
 
 export const logoutUser = createAsyncThunk<
@@ -104,13 +86,10 @@ export const logoutUser = createAsyncThunk<
   void,
   { rejectValue: ApiError }
 >('auth/logoutUser', async (_, { rejectWithValue }) => {
-  const response = await fetch('/api/auth/logout', {
-    method: 'POST',
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    return rejectWithValue(await parseApiError(response));
+  try {
+    await api.post<void>('/auth/logout');
+  } catch (error) {
+    return rejectWithValue(normalizeApiError(error));
   }
 });
 
@@ -125,6 +104,7 @@ const initialState: AuthState = {
 const authSlice = createSlice({
   name: 'auth',
   initialState,
+
   reducers: {
     clearAuthErrors: (state) => {
       state.fieldErrors = {};
@@ -156,8 +136,10 @@ const authSlice = createSlice({
       .addCase(registerUser.rejected, (state, action) => {
         state.isLoading = false;
 
-        if (action.payload?.field) {
-          state.fieldErrors[action.payload.field] = action.payload.message;
+        const field = getFieldError(action.payload?.field);
+
+        if (field) {
+          state.fieldErrors[field] = action.payload!.message;
         } else {
           state.generalError =
             action.payload?.message ??
@@ -180,8 +162,10 @@ const authSlice = createSlice({
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
 
-        if (action.payload?.field) {
-          state.fieldErrors[action.payload.field] = action.payload.message;
+        const field = getFieldError(action.payload?.field);
+
+        if (field) {
+          state.fieldErrors[field] = action.payload!.message;
         } else {
           state.generalError =
             action.payload?.message ??
