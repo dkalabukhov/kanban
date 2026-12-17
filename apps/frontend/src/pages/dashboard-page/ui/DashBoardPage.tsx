@@ -5,16 +5,28 @@ import { fetchBoards } from '@/entities/board/model/boardSlice';
 import { LoadingSpinner } from '@/shared/ui/LoadingSpinner';
 import { BoardModal } from '@/features/manage-board/ui/board-modal/BoardModal';
 import { deleteBoardThunk } from '@/entities/board/model/boardSlice';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import type { Board } from '@/entities/board/model/types';
 
 import styles from './DashboardPage.module.scss';
+import { logoutUser } from '@/features/auth/model/authSlice';
 
 export function DashBoardPage() {
     const dispatch = useAppDispatch();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [boardToEdit, setBoardToEdit] = useState<Board | null>(null);
 
+
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        try {
+            await dispatch(logoutUser()).unwrap();
+            navigate('/auth');
+        } catch (error) {
+            console.error('Не удалось выйти:', error);
+        }
+    };
 
     const handleCreate = () => {
         setBoardToEdit(null);
@@ -84,12 +96,22 @@ export function DashBoardPage() {
                     </div>
 
                     <button
+                        type="button"
+                        className={styles.logoutButton}
+                        onClick={handleLogout}
+                    >
+                        Выйти
+                    </button>
+                </header>
+
+                <div className={styles.controls}>
+                    <button
                         className={styles.createButton}
                         onClick={handleCreate}
                     >
                         + Создать доску
                     </button>
-                </header>
+                </div>
 
                 {boards.length === 0 ? (
                     <div className={styles.empty}>
