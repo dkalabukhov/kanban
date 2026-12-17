@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import { getBoardMembers } from '../api/boardMembersApi';
-import type { BoardMember } from '../model/types';
+import type { BoardMember } from './types';
 
 type BoardMembersState = {
   members: BoardMember[];
