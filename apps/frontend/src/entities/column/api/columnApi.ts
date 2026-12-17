@@ -6,10 +6,18 @@ export type CreateColumnDto = {
   boardId: number;
 };
 
+export type UpdateColumnDto = {
+  columnName: string;
+};
+
 export const getColumns = (boardId: number) => {
   return api.get<Column[]>(`/columns?boardId=${boardId}`);
 };
 
 export const createColumn = (data: CreateColumnDto) => {
   return api.post<Column>('/columns', data);
+};
+
+export const updateColumn = (columnId: number, data: UpdateColumnDto) => {
+  return api.patch<Column>(`/columns/${columnId}`, data);
 };

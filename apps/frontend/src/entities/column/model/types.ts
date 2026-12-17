@@ -13,4 +13,6 @@ export type ColumnState = {
     error: string | null;
     isCreating: boolean;
     createError: string | null;
+    isUpdating: boolean;
+    updateError: string | null;
 };

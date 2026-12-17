@@ -2,26 +2,41 @@
 import { useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
-import { createColumnThunk } from '@/entities/column/model/columnSlice';
+import {
+  createColumnThunk,
+  updateColumnThunk,
+} from '@/entities/column/model/columnSlice';
+import type { Column } from '@/entities/column/model/types';
 
 import styles from './ColumnModal.module.scss';
 
 type ColumnModalProps = {
   boardId: number;
+  column?: Column;
   onClose: () => void;
 };
 
 export function ColumnModal({
   boardId,
+  column,
   onClose,
 }: ColumnModalProps) {
   const dispatch = useAppDispatch();
 
-  const { isCreating, createError } = useAppSelector(
-    (state) => state.column,
-  );
+  const {
+    isCreating,
+    createError,
+    isUpdating,
+    updateError,
+  } = useAppSelector((state) => state.column);
 
-  const [columnName, setColumnName] = useState('');
+  const isEditing = Boolean(column);
+  const isLoading = isCreating || isUpdating;
+  const error = isEditing ? updateError : createError;
+
+  const [columnName, setColumnName] = useState(
+    column?.columnName ?? '',
+  );
 
   const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>,
@@ -33,12 +48,21 @@ export function ColumnModal({
     if (!name) return;
 
     try {
-      await dispatch(
-        createColumnThunk({
-          columnName: name,
-          boardId,
-        }),
-      ).unwrap();
+      if (column) {
+        await dispatch(
+          updateColumnThunk({
+            columnId: column.columnId,
+            data: { columnName: name },
+          }),
+        ).unwrap();
+      } else {
+        await dispatch(
+          createColumnThunk({
+            columnName: name,
+            boardId,
+          }),
+        ).unwrap();
+      }
 
       onClose();
     } catch {
@@ -47,7 +71,7 @@ export function ColumnModal({
   };
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} onClick={isLoading ? undefined : onClose}>
       <div
         className={styles.modal}
         role="dialog"
@@ -56,13 +80,15 @@ export function ColumnModal({
         onClick={(event) => event.stopPropagation()}
       >
         <header className={styles.header}>
-          <h2 id="column-modal-title">Создать колонку</h2>
+          <h2 id="column-modal-title">
+            {isEditing ? 'Редактировать колонку' : 'Создать колонку'}
+          </h2>
 
           <button
             type="button"
             className={styles.closeButton}
             onClick={onClose}
-            disabled={isCreating}
+            disabled={isLoading}
             aria-label="Закрыть"
           >
             ×
@@ -82,13 +108,13 @@ export function ColumnModal({
               maxLength={50}
               required
               autoFocus
-              disabled={isCreating}
+              disabled={isLoading}
             />
           </div>
 
-          {createError && (
+          {error && (
             <p className={styles.error} role="alert">
-              {createError}
+              {error}
             </p>
           )}
 
@@ -97,7 +123,7 @@ export function ColumnModal({
               type="button"
               className={styles.cancelButton}
               onClick={onClose}
-              disabled={isCreating}
+              disabled={isLoading}
             >
               Отмена
             </button>
@@ -105,9 +131,15 @@ export function ColumnModal({
             <button
               type="submit"
               className={styles.submitButton}
-              disabled={isCreating || !columnName.trim()}
+              disabled={isLoading || !columnName.trim()}
             >
-              {isCreating ? 'Создание...' : 'Создать'}
+              {isLoading
+                ? isEditing
+                  ? 'Сохранение...'
+                  : 'Создание...'
+                : isEditing
+                  ? 'Сохранить'
+                  : 'Создать'}
             </button>
           </div>
         </form>

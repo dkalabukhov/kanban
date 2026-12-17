@@ -9,12 +9,24 @@ import { LoadingSpinner } from '@/shared/ui/loading-spinner/LoadingSpinner';
 
 import styles from './BoardPage.module.scss';
 import { ColumnModal } from '@/features/manage-board/ui/column-modal/ColumnModal';
+import type { Column } from '@/entities/column/model/types';
+import { fetchBoardMembers } from '@/entities/board-member/model/boardMembersSlice';
 
 export function BoardPage() {
     const { boardId } = useParams<{ boardId: string }>();
     const dispatch = useAppDispatch();
 
-    const [isColumnModalOpen, setIsColumnModalOpen] = useState(false);
+    const { user } = useAppSelector((state) => state.auth);
+
+    const {
+        members,
+        isLoading: isMembersLoading,
+        error: membersError,
+    } = useAppSelector((state) => state.boardMembers);
+
+
+
+    const [columnModal, setColumnModal] = useState<Column | null | false>(false);
 
     const {
         selectedBoard,
@@ -37,13 +49,22 @@ export function BoardPage() {
 
         dispatch(fetchBoard(id));
         dispatch(fetchColumns(id));
+        dispatch(fetchBoardMembers(id));
     }, [boardId, dispatch]);
 
-    if (isBoardLoading || isColumnsLoading) {
+    const currentMember = members.find(
+        (member) => member.member.userId === user?.userId,
+    );
+
+    const canManageColumns =
+        currentMember?.boardRole.roleName === 'owner' ||
+        currentMember?.boardRole.roleName === 'admin';
+
+    if (isBoardLoading || isColumnsLoading || isMembersLoading) {
         return <LoadingSpinner />;
     }
 
-    if (boardError || columnsError) {
+    if (boardError || columnsError || membersError) {
         return (
             <main className={styles.page}>
                 <div className={styles.container}>
@@ -80,13 +101,15 @@ export function BoardPage() {
                 </header>
 
                 <div className={styles.controls}>
+                    { canManageColumns &&
                     <button
                         type="button"
                         className={styles.addColumnButton}
-                        onClick={() => setIsColumnModalOpen(true)}
+                        onClick={() => setColumnModal(null)}
                     >
                         + Добавить колонку
                     </button>
+                    }
                 </div>
 
                 {columns.length === 0 ? (
@@ -97,22 +120,29 @@ export function BoardPage() {
                 ) : (
                     <section className={styles.columns}>
                         {columns.map((column) => (
-                            <article
-                                key={column.columnId}
-                                className={styles.column}
-                            >
-                                <h2 className={styles.columnTitle}>
-                                    {column.columnName}
-                                </h2>
+                            <article key={column.columnId} className={styles.column}>
+                                <div className={styles.columnHeader}>
+                                    <h2 className={styles.columnTitle}>{column.columnName}</h2>
+
+                                    { canManageColumns &&
+                                    <button
+                                        className={styles.editColumnButton}
+                                        type="button"
+                                        onClick={() => setColumnModal(column)}
+                                    >
+                                        Редактировать
+                                    </button> }
+                                </div>
                             </article>
                         ))}
                     </section>
                 )}
             </div>
-            {isColumnModalOpen && selectedBoard && (
+            {columnModal !== false && (
                 <ColumnModal
                     boardId={selectedBoard.boardId}
-                    onClose={() => setIsColumnModalOpen(false)}
+                    column={columnModal ?? undefined}
+                    onClose={() => setColumnModal(false)}
                 />
             )}
         </main>
