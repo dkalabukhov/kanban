@@ -13,3 +13,7 @@ export const getBoards = () => {
 export const createBoard = (data: CreateBoardDto) => {
   return api.post<Board>('/boards', data);
 };
+
+export const deleteBoard = (boardId: number) => {
+  return api.delete<void>(`/boards/${boardId}`);
+};

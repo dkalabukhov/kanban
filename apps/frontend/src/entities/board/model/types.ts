@@ -13,4 +13,6 @@ export type BoardState = {
   error: string | null;
   isCreating: boolean;
   createError: string | null;
+  isDeleting: boolean;
+  deleteError: string | null;
 };
