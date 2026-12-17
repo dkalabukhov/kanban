@@ -12,6 +12,9 @@ import { ColumnModal } from '@/features/manage-board/ui/column-modal/ColumnModal
 import type { Column } from '@/entities/column/model/types';
 import { fetchBoardMembers } from '@/entities/board-member/model/boardMembersSlice';
 import { ConfirmModal } from '@/shared/ui/confirm-modal/ConfirmModal';
+import { deleteCardThunk, fetchCards } from '@/entities/card/model/cardSlice';
+import { CardModal } from '@/features/manage-board/ui/card-modal/CardModal';
+import type { Card } from '@/entities/card/model/types';
 
 export function BoardPage() {
     const { boardId } = useParams<{ boardId: string }>();
@@ -25,9 +28,24 @@ export function BoardPage() {
         error: membersError,
     } = useAppSelector((state) => state.boardMembers);
 
+    const {
+        cards,
+        isLoading: isCardsLoading,
+        error: cardsError,
+        isDeleting: isDeletingCard,
+        deleteError: deleteCardError,
+    } = useAppSelector((state) => state.card);
+
     const [deletingColumn, setDeletingColumn] = useState<Column | null>(null);
 
     const [columnModal, setColumnModal] = useState<Column | null | false>(false);
+
+    const [deletingCard, setDeletingCard] = useState<Card | null>(null);
+
+    const [cardModal, setCardModal] = useState<{
+        columnId: number;
+        card?: Card;
+    } | null>(null);
 
     const {
         selectedBoard,
@@ -55,6 +73,12 @@ export function BoardPage() {
         dispatch(fetchBoardMembers(id));
     }, [boardId, dispatch]);
 
+    useEffect(() => {
+        columns.forEach((column) => {
+            dispatch(fetchCards(column.columnId));
+        });
+    }, [columns, dispatch]);
+
     const currentMember = members.find(
         (member) => member.member.userId === user?.userId,
     );
@@ -68,6 +92,20 @@ export function BoardPage() {
             ).unwrap();
 
             setDeletingColumn(null);
+        } catch {
+            // Ошибка отображается через ConfirmModal
+        }
+    };
+
+    const handleDeleteCard = async () => {
+        if (!deletingCard) return;
+
+        try {
+            await dispatch(
+                deleteCardThunk(deletingCard.cardId),
+            ).unwrap();
+
+            setDeletingCard(null);
         } catch {
             // Ошибка отображается через ConfirmModal
         }
@@ -129,6 +167,14 @@ export function BoardPage() {
                     }
                 </div>
 
+                {isCardsLoading && <LoadingSpinner />}
+
+                {cardsError && (
+                    <p className={styles.error} role="alert">
+                        {cardsError}
+                    </p>
+                )}
+
                 {columns.length === 0 ? (
                     <div className={styles.empty}>
                         <h2>Пока нет колонок</h2>
@@ -159,6 +205,56 @@ export function BoardPage() {
                                             Удалить
                                         </button>
                                     )}
+
+                                    <button
+                                        type="button"
+                                        className={styles.addCardButton}
+                                        onClick={() => setCardModal({ columnId: column.columnId })}
+                                    >
+                                        + Добавить карточку
+                                    </button>
+                                </div>
+                                <div className={styles.cards}>
+                                    {cards
+                                        .filter((card) => card.columnId === column.columnId)
+                                        .map((card) => (
+                                            <article key={card.cardId} className={styles.card}>
+                                                <h3 className={styles.cardTitle}>{card.title}</h3>
+
+                                                <button
+                                                    type="button"
+                                                    className={styles.editCardButton}
+                                                    onClick={() =>
+                                                        setCardModal({
+                                                            columnId: column.columnId,
+                                                            card,
+                                                        })
+                                                    }
+                                                >
+                                                    Редактировать
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    className={styles.deleteCardButton}
+                                                    onClick={() => setDeletingCard(card)}
+                                                >
+                                                    Удалить
+                                                </button>
+
+                                                {card.description && (
+                                                    <p className={styles.cardDescription}>
+                                                        {card.description}
+                                                    </p>
+                                                )}
+
+                                                {card.deadline && (
+                                                    <time dateTime={card.deadline} className={styles.cardDeadline}>
+                                                        {new Date(card.deadline).toLocaleDateString('ru-RU')}
+                                                    </time>
+                                                )}
+                                            </article>
+                                        ))}
                                 </div>
                             </article>
                         ))}
@@ -183,6 +279,26 @@ export function BoardPage() {
                     error={deleteError}
                     onConfirm={handleDeleteColumn}
                     onCancel={() => setDeletingColumn(null)}
+                />
+            )}
+            {cardModal && (
+                <CardModal
+                    columnId={cardModal.columnId}
+                    card={cardModal.card}
+                    onClose={() => setCardModal(null)}
+                />
+            )}
+            {deletingCard && (
+                <ConfirmModal
+                    open={true}
+                    title="Удалить карточку?"
+                    description={`Вы действительно хотите удалить карточку «${deletingCard.title}»?`}
+                    confirmText="Удалить"
+                    cancelText="Отмена"
+                    isLoading={isDeletingCard}
+                    error={deleteCardError}
+                    onConfirm={handleDeleteCard}
+                    onCancel={() => setDeletingCard(null)}
                 />
             )}
         </main>
