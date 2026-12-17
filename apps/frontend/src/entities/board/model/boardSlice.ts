@@ -5,8 +5,10 @@ import type { ApiError } from '@/shared/api';
 import {
     createBoard as createBoardRequest,
     deleteBoard as deleteBoardRequest,
+    updateBoard as updateBoardRequest,
     getBoards,
     type CreateBoardDto,
+    type UpdateBoardDto,
 } from '../api/boardApi';
 import type { Board, BoardState } from './types';
 
@@ -18,6 +20,8 @@ const initialState: BoardState = {
     createError: null,
     isDeleting: false,
     deleteError: null,
+    isUpdating: false,
+    updateError: null,
 };
 
 export const fetchBoards = createAsyncThunk<
@@ -52,6 +56,18 @@ export const deleteBoardThunk = createAsyncThunk<
     try {
         await deleteBoardRequest(boardId);
         return boardId;
+    } catch (error) {
+        return rejectWithValue(error as ApiError);
+    }
+});
+
+export const updateBoardThunk = createAsyncThunk<
+    Board,
+    { boardId: number; data: UpdateBoardDto },
+    { rejectValue: ApiError }
+>('board/updateBoard', async ({ boardId, data }, { rejectWithValue }) => {
+    try {
+        return await updateBoardRequest(boardId, data);
     } catch (error) {
         return rejectWithValue(error as ApiError);
     }
@@ -111,6 +127,28 @@ const boardSlice = createSlice({
                     action.payload?.message ??
                     action.error.message ??
                     'Не удалось удалить доску';
+            })
+            .addCase(updateBoardThunk.pending, (state) => {
+                state.isUpdating = true;
+                state.updateError = null;
+            })
+            .addCase(updateBoardThunk.fulfilled, (state, action) => {
+                state.isUpdating = false;
+
+                const index = state.boards.findIndex(
+                    (board) => board.boardId === action.payload.boardId,
+                );
+
+                if (index !== -1) {
+                    state.boards[index] = action.payload;
+                }
+            })
+            .addCase(updateBoardThunk.rejected, (state, action) => {
+                state.isUpdating = false;
+                state.updateError =
+                    action.payload?.message ??
+                    action.error.message ??
+                    'Не удалось обновить доску';
             });
     },
 });

@@ -133,24 +133,37 @@
   flex: 1;
 }
 
-.deleteButton {
-  align-self: flex-start;
+.boardActions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
   margin-top: 16px;
+}
+
+.editButton,
+.deleteButton {
   padding: 6px 10px;
   border: 1px solid $color-border;
   border-radius: $radius-sm;
   background: transparent;
-  color: $color-danger;
   font-size: 13px;
   transition: $transition-fast;
+}
+
+.editButton {
+  color: $color-primary;
+
+  &:hover {
+    background: $color-surface;
+    border-color: $color-primary;
+  }
+}
+
+.deleteButton {
+  color: $color-danger;
 
   &:hover:not(:disabled) {
     background: #fff1f1;
     border-color: $color-danger;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
   }
 }

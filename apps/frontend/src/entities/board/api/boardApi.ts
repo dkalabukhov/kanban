@@ -6,6 +6,11 @@ export type CreateBoardDto = {
   description?: string;
 };
 
+export type UpdateBoardDto = {
+  boardName?: string;
+  description?: string;
+};
+
 export const getBoards = () => {
   return api.get<Board[]>('/boards');
 };
@@ -16,4 +21,8 @@ export const createBoard = (data: CreateBoardDto) => {
 
 export const deleteBoard = (boardId: number) => {
   return api.delete<void>(`/boards/${boardId}`);
+};
+
+export const updateBoard = (boardId: number, data: UpdateBoardDto) => {
+  return api.patch<Board>(`/boards/${boardId}`, data);
 };

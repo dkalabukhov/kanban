@@ -2,25 +2,40 @@
 import { useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
-import { createBoardThunk } from '@/entities/board/model/boardSlice';
+import type { Board } from '@/entities/board/model/types';
+import {
+  createBoardThunk,
+  updateBoardThunk,
+} from '@/entities/board/model/boardSlice';
 
-import styles from './CreateBoardModal.module.scss';
+import styles from './BoardModal.module.scss';
 
-type CreateBoardModalProps = {
+type BoardModalProps = {
+  board?: Board | null;
   onClose: () => void;
 };
 
-export function CreateBoardModal({ onClose }: CreateBoardModalProps) {
+export function BoardModal({ board = null, onClose }: BoardModalProps) {
   const dispatch = useAppDispatch();
 
-  const { isCreating, createError } = useAppSelector(
-    (state) => state.board,
+  const {
+    isCreating,
+    createError,
+    isUpdating,
+    updateError,
+  } = useAppSelector((state) => state.board);
+
+  const isEditMode = Boolean(board);
+  const isSubmitting = isCreating || isUpdating;
+
+  const [boardName, setBoardName] = useState(board?.boardName ?? '');
+  const [description, setDescription] = useState(
+    board?.description ?? '',
   );
 
-  const [boardName, setBoardName] = useState('');
-  const [description, setDescription] = useState('');
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
 
     const name = boardName.trim();
@@ -30,17 +45,32 @@ export function CreateBoardModal({ onClose }: CreateBoardModalProps) {
     }
 
     try {
-      await dispatch(
-        createBoardThunk({
-          boardName: name,
-          description: description.trim() || undefined,
-        }),
-      ).unwrap();
+      if (board) {
+        await dispatch(
+          updateBoardThunk({
+            boardId: board.boardId,
+            data: {
+              boardName: name,
+              description: description.trim(),
+            },
+          }),
+        ).unwrap();
+      } else {
+        await dispatch(
+          createBoardThunk({
+            boardName: name,
+            description: description.trim() || undefined,
+          }),
+        ).unwrap();
+      }
 
       onClose();
     } catch {
+      // Ошибка отображается через Redux
     }
   };
+
+  const error = isEditMode ? updateError : createError;
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -48,17 +78,19 @@ export function CreateBoardModal({ onClose }: CreateBoardModalProps) {
         className={styles.modal}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="create-board-title"
+        aria-labelledby="board-modal-title"
         onClick={(event) => event.stopPropagation()}
       >
         <div className={styles.header}>
-          <h2 id="create-board-title">Создать доску</h2>
+          <h2 id="board-modal-title">
+            {isEditMode ? 'Редактировать доску' : 'Создать доску'}
+          </h2>
 
           <button
             type="button"
             className={styles.closeButton}
             onClick={onClose}
-            disabled={isCreating}
+            disabled={isSubmitting}
             aria-label="Закрыть"
           >
             ×
@@ -68,6 +100,7 @@ export function CreateBoardModal({ onClose }: CreateBoardModalProps) {
         <form onSubmit={handleSubmit}>
           <div className={styles.field}>
             <label htmlFor="board-name">Название</label>
+
             <input
               id="board-name"
               type="text"
@@ -81,6 +114,7 @@ export function CreateBoardModal({ onClose }: CreateBoardModalProps) {
 
           <div className={styles.field}>
             <label htmlFor="board-description">Описание</label>
+
             <textarea
               id="board-description"
               value={description}
@@ -89,9 +123,9 @@ export function CreateBoardModal({ onClose }: CreateBoardModalProps) {
             />
           </div>
 
-          {createError && (
+          {error && (
             <p className={styles.error} role="alert">
-              {createError}
+              {error}
             </p>
           )}
 
@@ -100,7 +134,7 @@ export function CreateBoardModal({ onClose }: CreateBoardModalProps) {
               type="button"
               className={styles.cancelButton}
               onClick={onClose}
-              disabled={isCreating}
+              disabled={isSubmitting}
             >
               Отмена
             </button>
@@ -108,9 +142,13 @@ export function CreateBoardModal({ onClose }: CreateBoardModalProps) {
             <button
               type="submit"
               className={styles.submitButton}
-              disabled={isCreating || !boardName.trim()}
+              disabled={isSubmitting || !boardName.trim()}
             >
-              {isCreating ? 'Создание...' : 'Создать'}
+              {isSubmitting
+                ? 'Сохранение...'
+                : isEditMode
+                  ? 'Сохранить'
+                  : 'Создать'}
             </button>
           </div>
         </form>

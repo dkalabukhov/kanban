@@ -3,15 +3,34 @@ import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { fetchBoards } from '@/entities/board/model/boardSlice';
 import { LoadingSpinner } from '@/shared/ui/LoadingSpinner';
-import { CreateBoardModal } from '@/features/manage-board/ui/CreateBoardModal/CreateBoardModal';
+import { BoardModal } from '@/features/manage-board/ui/board-modal/BoardModal';
 import { deleteBoardThunk } from '@/entities/board/model/boardSlice';
 import { Link } from 'react-router';
+import type { Board } from '@/entities/board/model/types';
 
 import styles from './DashboardPage.module.scss';
 
 export function DashBoardPage() {
     const dispatch = useAppDispatch();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [boardToEdit, setBoardToEdit] = useState<Board | null>(null);
+
+
+    const handleCreate = () => {
+        setBoardToEdit(null);
+        setIsModalOpen(true);
+    };
+
+    const handleEdit = (board: Board) => {
+        setBoardToEdit(board);
+        setIsModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setBoardToEdit(null);
+    }
+
     const handleDelete = (boardId: number) => {
         const confirmed = window.confirm(
             'Вы действительно хотите удалить эту доску?',
@@ -26,7 +45,7 @@ export function DashBoardPage() {
         (state) => state.board,
     );
 
-    const { user } = useAppSelector((state) => state.auth )
+    const { user } = useAppSelector((state) => state.auth)
 
     useEffect(() => {
         dispatch(fetchBoards());
@@ -66,7 +85,7 @@ export function DashBoardPage() {
 
                     <button
                         className={styles.createButton}
-                        onClick={() => setIsModalOpen(true)}
+                        onClick={handleCreate}
                     >
                         + Создать доску
                     </button>
@@ -94,23 +113,36 @@ export function DashBoardPage() {
                                     </p>
                                 </Link>
 
-                                { board.ownerId === user?.userId &&
-                                <button
-                                    type="button"
-                                    className={styles.deleteButton}
-                                    onClick={() => handleDelete(board.boardId)}
-                                    disabled={isDeleting}
-                                >
-                                    Удалить
-                                </button>
-                                }
+                                {board.ownerId === user?.userId && (
+                                    <div className={styles.boardActions}>
+                                        <button
+                                            type="button"
+                                            className={styles.editButton}
+                                            onClick={() => handleEdit(board)}
+                                        >
+                                            Редактировать
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className={styles.deleteButton}
+                                            onClick={() => handleDelete(board.boardId)}
+                                            disabled={isDeleting}
+                                        >
+                                            Удалить
+                                        </button>
+                                    </div>
+                                )}
                             </article>
                         ))}
                     </section>
                 )}
             </div>
             {isModalOpen && (
-                <CreateBoardModal onClose={() => setIsModalOpen(false)} />
+                <BoardModal
+                    board={boardToEdit}
+                    onClose={handleCloseModal}
+                />
             )}
         </main>
     );
