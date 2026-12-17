@@ -112,3 +112,45 @@
     background: $color-primary-hover;
   }
 }
+
+.boardCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 170px;
+  padding: 20px;
+  background-color: $color-panel;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  transition: border-color $transition-fast;
+
+  &:hover {
+    border-color: $color-primary;
+  }
+}
+
+.boardLink {
+  flex: 1;
+}
+
+.deleteButton {
+  align-self: flex-start;
+  margin-top: 16px;
+  padding: 6px 10px;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $color-danger;
+  font-size: 13px;
+  transition: $transition-fast;
+
+  &:hover:not(:disabled) {
+    background: #fff1f1;
+    border-color: $color-danger;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

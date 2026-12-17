@@ -4,16 +4,29 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { fetchBoards } from '@/entities/board/model/boardSlice';
 import { LoadingSpinner } from '@/shared/ui/LoadingSpinner';
 import { CreateBoardModal } from '@/features/manage-board/ui/CreateBoardModal/CreateBoardModal';
+import { deleteBoardThunk } from '@/entities/board/model/boardSlice';
+import { Link } from 'react-router';
 
 import styles from './DashboardPage.module.scss';
 
 export function DashBoardPage() {
     const dispatch = useAppDispatch();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const handleDelete = (boardId: number) => {
+        const confirmed = window.confirm(
+            'Вы действительно хотите удалить эту доску?',
+        );
 
-    const { boards, isLoading, error } = useAppSelector(
+        if (confirmed) {
+            dispatch(deleteBoardThunk(boardId));
+        }
+    };
+
+    const { boards, isLoading, error, isDeleting, deleteError } = useAppSelector(
         (state) => state.board,
     );
+
+    const { user } = useAppSelector((state) => state.auth )
 
     useEffect(() => {
         dispatch(fetchBoards());
@@ -44,6 +57,11 @@ export function DashBoardPage() {
                         <p className={styles.subtitle}>
                             Все ваши проекты в одном месте
                         </p>
+                        {deleteError && (
+                            <p className={styles.error} role="alert">
+                                {deleteError}
+                            </p>
+                        )}
                     </div>
 
                     <button
@@ -62,17 +80,30 @@ export function DashBoardPage() {
                 ) : (
                     <section className={styles.boardGrid}>
                         {boards.map((board) => (
-                            <article
-                                key={board.boardId}
-                                className={styles.boardCard}
-                            >
-                                <h2 className={styles.boardTitle}>
-                                    {board.boardName}
-                                </h2>
+                            <article key={board.boardId} className={styles.boardCard}>
+                                <Link
+                                    to={`/boards/${board.boardId}`}
+                                    className={styles.boardLink}
+                                >
+                                    <h2 className={styles.boardTitle}>
+                                        {board.boardName}
+                                    </h2>
 
-                                <p className={styles.boardDescription}>
-                                    {board.description || 'Описание отсутствует'}
-                                </p>
+                                    <p className={styles.boardDescription}>
+                                        {board.description || 'Описание отсутствует'}
+                                    </p>
+                                </Link>
+
+                                { board.ownerId === user?.userId &&
+                                <button
+                                    type="button"
+                                    className={styles.deleteButton}
+                                    onClick={() => handleDelete(board.boardId)}
+                                    disabled={isDeleting}
+                                >
+                                    Удалить
+                                </button>
+                                }
                             </article>
                         ))}
                     </section>
