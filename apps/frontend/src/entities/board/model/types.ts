@@ -6,3 +6,9 @@ export type Board = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type BoardState = {
+  boards: Board[];
+  isLoading: boolean;
+  error: string | null;
+};
