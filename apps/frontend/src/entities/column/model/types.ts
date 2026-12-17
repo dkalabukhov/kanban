@@ -15,4 +15,6 @@ export type ColumnState = {
     createError: string | null;
     isUpdating: boolean;
     updateError: string | null;
+    isDeleting: boolean;
+    deleteError: string | null;
 };

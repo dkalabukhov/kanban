@@ -132,3 +132,23 @@
         cursor: not-allowed;
     }
 }
+
+.deleteColumnButton {
+  padding: 6px 10px;
+  border: 1px solid #f0dada;
+  border-radius: 6px;
+  background: #fff;
+  color: #d64545;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #fff1f1;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

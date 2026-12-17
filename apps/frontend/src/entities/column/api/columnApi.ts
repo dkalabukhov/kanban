@@ -21,3 +21,7 @@ export const createColumn = (data: CreateColumnDto) => {
 export const updateColumn = (columnId: number, data: UpdateColumnDto) => {
   return api.patch<Column>(`/columns/${columnId}`, data);
 };
+
+export const deleteColumn = (columnId: number) => {
+  return api.delete<void>(`/columns/${columnId}`);
+};

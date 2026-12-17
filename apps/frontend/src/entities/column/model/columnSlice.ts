@@ -2,7 +2,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import type { ApiError } from '@/shared/api';
-import { createColumn, getColumns, updateColumn, type CreateColumnDto, type UpdateColumnDto } from '../api/columnApi';
+import { createColumn, deleteColumn, getColumns, updateColumn, type CreateColumnDto, type UpdateColumnDto } from '../api/columnApi';
 import type { ColumnState, Column } from './types';
 import { getErrorMessage } from '@/shared/helpers/getErrorMessage';
 
@@ -14,6 +14,8 @@ const initialState: ColumnState = {
     createError: null,
     isUpdating: false,
     updateError: null,
+    isDeleting: false,
+    deleteError: null,
 };
 
 export const fetchColumns = createAsyncThunk<
@@ -51,6 +53,22 @@ export const updateColumnThunk = createAsyncThunk<
         return thunkAPI.rejectWithValue(getErrorMessage(error));
     }
 });
+
+export const deleteColumnThunk = createAsyncThunk<
+    number,
+    number,
+    { rejectValue: string }
+>(
+    'column/deleteColumn',
+    async (columnId, thunkAPI) => {
+        try {
+            await deleteColumn(columnId);
+            return columnId;
+        } catch (error) {
+            return thunkAPI.rejectWithValue(getErrorMessage(error));
+        }
+    },
+);
 
 const columnSlice = createSlice({
     name: 'column',
@@ -105,6 +123,22 @@ const columnSlice = createSlice({
             .addCase(updateColumnThunk.rejected, (state, action) => {
                 state.isUpdating = false;
                 state.updateError = action.payload ?? 'Не удалось обновить колонку';
+            })
+            .addCase(deleteColumnThunk.pending, (state) => {
+                state.isDeleting = true;
+                state.deleteError = null;
+            })
+            .addCase(deleteColumnThunk.fulfilled, (state, action) => {
+                state.isDeleting = false;
+
+                state.columns = state.columns.filter(
+                    (column) => column.columnId !== action.payload,
+                );
+            })
+            .addCase(deleteColumnThunk.rejected, (state, action) => {
+                state.isDeleting = false;
+                state.deleteError =
+                    action.payload ?? 'Не удалось удалить колонку';
             });
     },
 });

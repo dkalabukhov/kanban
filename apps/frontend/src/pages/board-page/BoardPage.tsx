@@ -4,13 +4,14 @@ import { Link, useParams } from 'react-router';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { fetchBoard } from '@/entities/board/model/boardSlice';
-import { fetchColumns } from '@/entities/column/model/columnSlice';
+import { deleteColumnThunk, fetchColumns } from '@/entities/column/model/columnSlice';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner/LoadingSpinner';
 
 import styles from './BoardPage.module.scss';
 import { ColumnModal } from '@/features/manage-board/ui/column-modal/ColumnModal';
 import type { Column } from '@/entities/column/model/types';
 import { fetchBoardMembers } from '@/entities/board-member/model/boardMembersSlice';
+import { ConfirmModal } from '@/shared/ui/confirm-modal/ConfirmModal';
 
 export function BoardPage() {
     const { boardId } = useParams<{ boardId: string }>();
@@ -24,7 +25,7 @@ export function BoardPage() {
         error: membersError,
     } = useAppSelector((state) => state.boardMembers);
 
-
+    const [deletingColumn, setDeletingColumn] = useState<Column | null>(null);
 
     const [columnModal, setColumnModal] = useState<Column | null | false>(false);
 
@@ -38,6 +39,8 @@ export function BoardPage() {
         columns,
         isLoading: isColumnsLoading,
         error: columnsError,
+        isDeleting,
+        deleteError,
     } = useAppSelector((state) => state.column);
 
     useEffect(() => {
@@ -55,6 +58,20 @@ export function BoardPage() {
     const currentMember = members.find(
         (member) => member.member.userId === user?.userId,
     );
+
+    const handleDeleteColumn = async () => {
+        if (!deletingColumn) return;
+
+        try {
+            await dispatch(
+                deleteColumnThunk(deletingColumn.columnId),
+            ).unwrap();
+
+            setDeletingColumn(null);
+        } catch {
+            // Ошибка отображается через ConfirmModal
+        }
+    };
 
     const canManageColumns =
         currentMember?.boardRole.roleName === 'owner' ||
@@ -101,14 +118,14 @@ export function BoardPage() {
                 </header>
 
                 <div className={styles.controls}>
-                    { canManageColumns &&
-                    <button
-                        type="button"
-                        className={styles.addColumnButton}
-                        onClick={() => setColumnModal(null)}
-                    >
-                        + Добавить колонку
-                    </button>
+                    {canManageColumns &&
+                        <button
+                            type="button"
+                            className={styles.addColumnButton}
+                            onClick={() => setColumnModal(null)}
+                        >
+                            + Добавить колонку
+                        </button>
                     }
                 </div>
 
@@ -124,14 +141,24 @@ export function BoardPage() {
                                 <div className={styles.columnHeader}>
                                     <h2 className={styles.columnTitle}>{column.columnName}</h2>
 
-                                    { canManageColumns &&
-                                    <button
-                                        className={styles.editColumnButton}
-                                        type="button"
-                                        onClick={() => setColumnModal(column)}
-                                    >
-                                        Редактировать
-                                    </button> }
+                                    {canManageColumns &&
+                                        <button
+                                            className={styles.editColumnButton}
+                                            type="button"
+                                            onClick={() => setColumnModal(column)}
+                                        >
+                                            Редактировать
+                                        </button>}
+
+                                    {canManageColumns && (
+                                        <button
+                                            type="button"
+                                            className={styles.deleteColumnButton}
+                                            onClick={() => setDeletingColumn(column)}
+                                        >
+                                            Удалить
+                                        </button>
+                                    )}
                                 </div>
                             </article>
                         ))}
@@ -143,6 +170,19 @@ export function BoardPage() {
                     boardId={selectedBoard.boardId}
                     column={columnModal ?? undefined}
                     onClose={() => setColumnModal(false)}
+                />
+            )}
+            {deletingColumn && (
+                <ConfirmModal
+                    open={true}
+                    title="Удалить колонку?"
+                    description={`Вы действительно хотите удалить колонку «${deletingColumn.columnName}»?`}
+                    confirmText="Удалить"
+                    cancelText="Отмена"
+                    isLoading={isDeleting}
+                    error={deleteError}
+                    onConfirm={handleDeleteColumn}
+                    onCancel={() => setDeletingColumn(null)}
                 />
             )}
         </main>
