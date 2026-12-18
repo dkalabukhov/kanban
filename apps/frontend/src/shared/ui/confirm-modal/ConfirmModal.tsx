@@ -10,6 +10,7 @@ type ConfirmModalProps = {
     confirmText?: string;
     cancelText?: string;
     isLoading?: boolean;
+    error?: string | null;
     onConfirm: () => void;
     onCancel: () => void;
 };
@@ -21,6 +22,7 @@ export function ConfirmModal({
     confirmText = 'Подтвердить',
     cancelText = 'Отмена',
     isLoading = false,
+    error = null,
     onConfirm,
     onCancel,
 }: ConfirmModalProps) {
@@ -45,6 +47,12 @@ export function ConfirmModal({
                         {description}
                     </AlertDialog.Description>
 
+                    {error && (
+                        <p className={styles.error} role="alert">
+                            {error}
+                        </p>
+                    )}
+
                     <div className={styles.actions}>
                         <AlertDialog.Cancel asChild>
                             <button
@@ -64,9 +72,9 @@ export function ConfirmModal({
                         >
                             {isLoading ? 'Подождите...' : confirmText}
                         </button>
-                </div>
-            </AlertDialog.Content>
-        </AlertDialog.Portal>
-    </AlertDialog.Root >
-  );
+                    </div>
+                </AlertDialog.Content>
+            </AlertDialog.Portal>
+        </AlertDialog.Root >
+    );
 }

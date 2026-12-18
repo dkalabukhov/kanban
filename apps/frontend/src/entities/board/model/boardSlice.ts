@@ -6,6 +6,7 @@ import {
     createBoard as createBoardRequest,
     deleteBoard as deleteBoardRequest,
     updateBoard as updateBoardRequest,
+    getBoard,
     getBoards,
     type CreateBoardDto,
     type UpdateBoardDto,
@@ -22,6 +23,9 @@ const initialState: BoardState = {
     deleteError: null,
     isUpdating: false,
     updateError: null,
+    selectedBoard: null,
+    isBoardLoading: false,
+    boardError: null,
 };
 
 export const fetchBoards = createAsyncThunk<
@@ -68,6 +72,18 @@ export const updateBoardThunk = createAsyncThunk<
 >('board/updateBoard', async ({ boardId, data }, { rejectWithValue }) => {
     try {
         return await updateBoardRequest(boardId, data);
+    } catch (error) {
+        return rejectWithValue(error as ApiError);
+    }
+});
+
+export const fetchBoard = createAsyncThunk<
+    Board,
+    number,
+    { rejectValue: ApiError }
+>('board/fetchBoard', async (boardId, { rejectWithValue }) => {
+    try {
+        return await getBoard(boardId);
     } catch (error) {
         return rejectWithValue(error as ApiError);
     }
@@ -149,7 +165,23 @@ const boardSlice = createSlice({
                     action.payload?.message ??
                     action.error.message ??
                     'Не удалось обновить доску';
-            });
+            })
+            .addCase(fetchBoard.pending, (state) => {
+                state.isBoardLoading = true;
+                state.boardError = null;
+                state.selectedBoard = null;
+            })
+            .addCase(fetchBoard.fulfilled, (state, action) => {
+                state.isBoardLoading = false;
+                state.selectedBoard = action.payload;
+            })
+            .addCase(fetchBoard.rejected, (state, action) => {
+                state.isBoardLoading = false;
+                state.boardError =
+                    action.payload?.message ??
+                    action.error.message ??
+                    'Не удалось загрузить доску';
+            })
     },
 });
 

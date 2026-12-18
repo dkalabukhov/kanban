@@ -26,3 +26,7 @@ export const deleteBoard = (boardId: number) => {
 export const updateBoard = (boardId: number, data: UpdateBoardDto) => {
   return api.patch<Board>(`/boards/${boardId}`, data);
 };
+
+export const getBoard = (boardId: number) => {
+  return api.get<Board>(`/boards/${boardId}`);
+};

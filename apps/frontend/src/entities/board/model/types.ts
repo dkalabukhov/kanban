@@ -17,4 +17,7 @@ export type BoardState = {
     deleteError: string | null;
     isUpdating: boolean;
     updateError: string | null;
+    selectedBoard: Board | null;
+    isBoardLoading: boolean;
+    boardError: string | null;
 };
